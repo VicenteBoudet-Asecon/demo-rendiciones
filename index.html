@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos y rendiciones · Demo</title>
+<meta name="description" content="Demostración de provisión de gastos y rendiciones para estudios de abogados.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0F1B2D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gastos y rendiciones · Demo">
+<meta property="og:description" content="Demostración interactiva: rendiciones desde correo y carpeta, cuenta corriente por cliente y cobro automático.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F5D5E'/%3E%3Cpath d='M9 22V10h6a4 4 0 010 8h-3m3 0l4 4' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#111827;--mut:#4B5563;--line:#E5E7EB;--line2:#F0F1F3;--bg:#F4F5F7;--nav:#0F1B2D;--navact:#1E2D44;--pri:#0F5D5E;--pri2:#0A4243;--priBg:#F3FAFA;--priBd:#9CC5C5;--warn:#9A3412;--warn2:#C2410C;--warnbg:#FFF7ED;--warnbd:#FED7AA;--ok:#166534;--okbg:#DCFCE7;--blue:#1E40AF;--bluebg:#DBEAFE;--err:#B91C1C;--errbg:#FEF2F2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--pri)}a:hover{color:var(--pri2)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 220px;max-width:260px;background:var(--nav);color:#E5E7EB;padding:28px 20px;display:flex;flex-direction:column;gap:6px}
+.brand{font-size:17px;font-weight:700;color:#fff}
+.brand-sub{font-size:12px;color:#9CA3AF;margin-bottom:22px}
+.navlinks{display:flex;flex-direction:column;gap:6px}
+.nl{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#CBD5E1;text-decoration:none;padding:11px 12px;border-radius:8px;font-size:14px}
+.nl:hover{background:#16243a;color:#fff}
+.nl.on{background:var(--navact);color:#fff;font-weight:600}
+.nl.soon,.nl.soon:hover{color:#94A3B8;cursor:default;background:none}
+.nl em{font-style:normal;font-size:11px;border:1px solid #334155;border-radius:999px;padding:1px 8px}
+.badge{background:var(--warn2);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;min-width:22px;text-align:center}
+.side-foot{margin-top:auto;padding-top:24px;font-size:12px;color:#94A3B8;display:flex;flex-direction:column;gap:8px}
+.side-foot button{font:inherit;font-size:12px;color:#CBD5E1;background:none;border:1px solid #334155;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}
+.side-foot button:hover{background:#16243a}
+.logo{display:block;max-width:150px;max-height:44px;object-fit:contain;background:#fff;border-radius:8px;padding:6px 10px;align-self:flex-start}
+main{flex:999 1 560px;min-width:0;padding:32px 36px;display:flex;flex-direction:column;gap:22px;outline:none}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.head h1{font-size:26px;font-weight:700;margin-top:2px}
+.head .sub{font-size:14px;color:var(--mut);margin-top:6px;max-width:760px}
+.date{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.pad{padding:18px 20px}
+.card h2{font-size:17px;font-weight:600}
+.cardhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px}
+.muted{color:var(--mut)}.xs{font-size:12px}.sm{font-size:13px}.b{font-weight:600}
+.btn{font:inherit;font-size:14px;font-weight:600;background:#fff;color:var(--ink);border:1px solid #D1D5DB;padding:11px 16px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.2}
+.btn:hover{background:#F9FAFB;color:var(--ink)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;padding:12px 16px}
+.btn.pri:hover{background:var(--pri2);color:#fff}
+.btn.sm{font-size:13px;padding:9px 12px}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;pointer-events:none}
+.seg[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg.warnt{background:var(--warnbg);border-color:var(--warnbd);color:var(--warn)}
+.seg.warnt[aria-pressed=true]{background:var(--warn2);border-color:var(--warn2);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+td a{white-space:nowrap}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;display:block}
+.kpi .kt{font-size:13px;color:var(--mut)}.kpi .kv{font-size:26px;font-weight:700;margin-top:6px}.kpi .ks{font-size:12px;color:var(--mut);margin-top:4px}
+.kpi.warn{background:var(--warnbg);border-color:var(--warnbd)}.kpi.warn .kt,.kpi.warn .kv,.kpi.warn .ks{color:var(--warn)}
+.kpi.pri{background:var(--priBg);border-color:var(--priBd)}.kpi.pri .kt,.kpi.pri .kv{color:var(--pri)}
+a.kpi:hover{box-shadow:0 1px 6px rgba(15,27,45,.12)}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{font-size:14px;padding:13px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+tr.pend td{background:#FFFBF5}
+tr.noc td{color:var(--mut)}
+tr.flash td{animation:fl 4s ease-out}
+@keyframes fl{0%,60%{background:#D1FAE5}100%{background:transparent}}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar>div{height:8px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.over{background:#FFEDD5;color:var(--warn)}.pill.blue{background:var(--bluebg);color:var(--blue)}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.gray{background:#F3F4F6;color:#374151}.pill.err{background:#FEE2E2;color:var(--err)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+a.li{text-decoration:none;color:inherit}a.li:hover{background:#FAFAFB}
+.ok{color:var(--ok)}.warnc{color:var(--warn);font-weight:600}.errc{color:var(--err);font-weight:600}
+label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:6px}
+input,select,textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;width:100%;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;padding:0;accent-color:var(--pri);flex:none}
+.chk{display:flex;gap:10px;align-items:center}.chk label{margin:0;font-weight:500}
+fieldset{border:0;margin:0;padding:0}legend{font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;padding:0}
+.form{display:flex;flex-direction:column;gap:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;font-weight:600;padding:10px 14px;border:1px solid #D1D5DB;background:#fff;border-radius:999px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.drop{border:2px dashed var(--priBd);background:var(--priBg);border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.drop.over{background:#E3F4F4}.drop.ok{border-style:solid}
+.notice{border:1px solid var(--warnbd);background:var(--warnbg);color:var(--warn);border-radius:8px;padding:12px;font-size:13px}
+.notice.info{border-color:var(--priBd);background:var(--priBg);color:var(--pri2)}
+.notice.err{border-color:#FECACA;background:var(--errbg);color:var(--err)}
+.ctl{font-size:13px;padding:5px 0}
+.ctl.ok{color:var(--ok)}.ctl.warn{color:var(--warn)}.ctl.err{color:var(--err)}.ctl.mut{color:var(--mut)}
+.flex{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.mail{border-collapse:collapse;width:100%}.mail td,.mail th{font-size:13px;padding:7px 8px;border-bottom:1px solid #EEF0F2}.mail th{text-transform:none;letter-spacing:0;font-size:12px;border-bottom:1px solid #D1D5DB}
+.att{font-size:12px;font-weight:600;padding:7px 10px;border:1px solid #D1D5DB;border-radius:6px}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#F3F4F6;color:#374151;text-transform:uppercase;letter-spacing:.03em}
+.tag.mail-t{background:var(--bluebg);color:var(--blue)}.tag.fold{background:#EDE9FE;color:#5B21B6}
+.src{display:flex;gap:12px;align-items:flex-start;flex:1 1 280px;padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#16A34A;margin-top:5px;flex:none}
+.doc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:20px;padding:18px 20px;border-top:1px solid var(--line2)}
+.doc:first-child{border-top:0}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}.kv2 dt{color:var(--mut)}.kv2 dd{margin:0;font-weight:600}
+.bsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.bsel select{padding:8px 10px;font-size:13px}
+.tour{background:var(--priBg);border:1px solid var(--priBd);border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.tour ol{margin:6px 0 0;padding-left:20px}.tour li{margin:2px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0F1B2D;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;max-width:min(92vw,560px);opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,27,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:14px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mh h2{font-size:17px}.mh .x{font:inherit;font-size:22px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mut);padding:4px 8px}
+.mb{padding:20px;display:flex;flex-direction:column;gap:16px}
+.mf{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.paper{border:1px solid var(--line);border-radius:6px;padding:22px;background:#FFFEFA;box-shadow:inset 0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.08)}
+.paper .ph{font-weight:700;font-size:15px}.paper .pt{font-size:12px;letter-spacing:.08em;color:var(--mut);margin:2px 0 14px}.paper .pm{font-size:22px;font-weight:700;margin-top:14px}
+.err-list{margin:0;padding-left:18px}
+@media(max-width:820px){.side{max-width:none;flex-basis:100%;padding:14px 16px}.navlinks{flex-direction:row;flex-wrap:wrap}.brand-sub{margin-bottom:8px}.side-foot{flex-direction:row;padding-top:10px;align-items:center;flex-wrap:wrap}main{padding:20px 16px}.doc{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<noscript>Esta demo necesita JavaScript activado.</noscript>
+<div class="shell">
+  <nav class="side" aria-label="Menú principal">
+    <div class="brand">Gastos &amp; Rendiciones</div>
+    <div class="brand-sub" id="estudio"></div>
+    <div class="navlinks" id="navlinks"></div>
+    <div class="side-foot">
+      <img id="logo" class="logo" alt="" hidden>
+      <div id="empresa" hidden></div>
+      <div>Versión de demostración · datos ficticios</div>
+      <button type="button" data-act="reset">Reiniciar demo</button>
+    </div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+/* ================= Utilidades ================= */
+const HOY='2026-11-27', UMBRAL=150000, KEY='rendiciones-demo-v3';
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clp=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const parseClp=s=>parseInt(String(s).replace(/[^\d]/g,''),10)||0;
+const d2=f=>f.slice(8,10)+'/'+f.slice(5,7);
+const dmy=f=>d2(f)+'/'+f.slice(0,4);
+const dt=f=>new Date(f+'T12:00:00Z');
+const addDays=(f,n)=>{const d=dt(f);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=f=>DIAS[dt(f).getUTCDay()];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const sum=(a,f=x=>x)=>a.reduce((t,x)=>t+f(x),0);
+const pad=n=>String(n).padStart(4,'0');
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+function lastBiz(y,m){let d=new Date(Date.UTC(y,m+1,0,12));while(d.getUTCDay()===0||d.getUTCDay()===6)d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+const mem={};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const ESTUDIO=(()=>{let n='Estudio Jurídico Demo';try{const p=new URLSearchParams(location.search).get('estudio');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':estudio',n)}else{const s=store.get(KEY+':estudio');if(s)n=s}}catch(e){}return n})();
+
+const EMPRESA=(()=>{let n='AFY';try{const p=new URLSearchParams(location.search).get('empresa');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':empresa',n)}else{n=store.get(KEY+':empresa')||'AFY'}}catch(e){}return n})();
+const LOGO='';
+
+/* ================= Datos de ejemplo ================= */
+const DOCS={
+ ot:{archivo:'OT-1187_tasacion_estudio_titulos.pdf',tipo:'Orden de trabajo',proveedor:'Tasaciones Andes Ltda.',docTipo:'Orden de trabajo',docNum:'OT-1187',fecha:'2026-11-26',monto:171000,glosa:'Tasación y estudio de títulos externo, Lote 22',sug:{clienteId:'robles',materiaId:'l22',conf:96,motivo:'El asunto y el documento mencionan «Lote 22» y la orden fue emitida a nombre de Inmobiliaria Los Robles SpA.'}},
+ not:{archivo:'Boleta_Notaria_48610.pdf',tipo:'Notaría',proveedor:'Notaría de Santiago',docTipo:'Boleta',docNum:'48.610',fecha:'2026-11-27',monto:64500,glosa:'Copias autorizadas de escritura de posesión efectiva',sug:{clienteId:'fuentes',materiaId:'pe',conf:93,motivo:'La boleta menciona «posesión efectiva» y al causante Fuentes Ibarra.'}},
+ cbr:{archivo:'Caratula_CBR_2105221.pdf',tipo:'Conservador de Bienes Raíces',proveedor:'Conservador de Bienes Raíces de Santiago',docTipo:'Carátula',docNum:'2.105.221',fecha:'2026-11-26',monto:87600,glosa:'Inscripción de dominio unidades 209-216',sug:{clienteId:'vertice',materiaId:'tb',conf:78,motivo:'La carátula corresponde a unidades de la Torre B de Constructora Vértice; confirma la materia.'}},
+ scan:{archivo:'Scan_0098.pdf',tipo:'Notaría',proveedor:'Notaría de Santiago',docTipo:'Boleta',docNum:'48.655',fecha:'2026-11-26',monto:52300,glosa:'Copias autorizadas',sug:null,nota:'El documento no menciona partes ni materia: asígnalo manualmente.'},
+ dup:{archivo:'Boleta_Notaria_48533_reenvio.pdf',tipo:'Notaría',proveedor:'Notaría de Santiago',docTipo:'Boleta',docNum:'48.533',fecha:'2026-11-25',monto:42000,glosa:'Copias autorizadas y certificados',sug:{clienteId:'robles',materiaId:'l22',conf:95,motivo:'El correo reenviado menciona «Lote 22» y a Inmobiliaria Los Robles.'}},
+ dof:{archivo:'Factura_DiarioOficial_4290.pdf',tipo:'Diario Oficial',proveedor:'Diario Oficial',docTipo:'Factura',docNum:'4.290',fecha:'2026-11-24',monto:92400,glosa:'Publicación de extracto de modificación de estatutos',sug:{clienteId:'andina',materiaId:'am1',conf:88,motivo:'La factura publica el extracto de Comercial Andina SpA.'}},
+ not2:{archivo:'Boleta_Notaria_48702.pdf',tipo:'Notaría',proveedor:'Notaría de Santiago',docTipo:'Boleta',docNum:'48.702',fecha:'2026-11-27',monto:58000,glosa:'Legalización de firmas y escritura de poder',sug:{clienteId:'andina',materiaId:'am1',conf:90,motivo:'El documento nombra a Comercial Andina SpA como compareciente.'}},
+ cbr2:{archivo:'Comprobante_CBR_552310.pdf',tipo:'Conservador de Bienes Raíces',proveedor:'Conservador de Bienes Raíces de Santiago',docTipo:'Boleta',docNum:'552.310',fecha:'2026-11-27',monto:14200,glosa:'Certificado de dominio vigente',sug:{clienteId:'robles',materiaId:'alz',conf:74,motivo:'El certificado corresponde a un inmueble del alzamiento de hipoteca; revisa la materia.'}}
+};
+const SAMPLE_KEYS=['ot','not','cbr','dup'];
+const POOL=[
+ {origen:'correo',de:'facturacion@diariooficial.example',asunto:'Factura electrónica N.º 4290',doc:'dof'},
+ {origen:'correo',de:'notaria@notariasantiago.example',asunto:'Boleta 48.702 · Legalización de firmas',doc:'not2'},
+ {origen:'carpeta',doc:'cbr2'}
+];
+const RUTA='\\\\Estudio\\Rendiciones\\Entrantes';
+const TIPOS=[['Notaría','Notaría de Santiago','Boleta'],['Conservador de Bienes Raíces','Conservador de Bienes Raíces de Santiago','Carátula'],['Conservador de Comercio','Conservador de Comercio de Santiago','Boleta'],['Archivero judicial','Archivo Judicial de Santiago','Boleta'],['Receptor judicial','','Boleta'],['Diario Oficial','Diario Oficial','Factura'],['Orden de trabajo','','Orden de trabajo'],['Otro','','Boleta']];
+const TIPO_CORTO={'Conservador de Bienes Raíces':'CBR','Conservador de Comercio':'Cons. de Comercio'};
+const DOCTIPOS=['Orden de trabajo','Boleta','Factura','Carátula','Comprobante sin boleta'];
+const PERIODOS=['Cada 30 días','Quincenal','Mensual, último día hábil'];
+const RECORD=['A los 7 y 15 días','Solo a los 10 días','Sin recordatorio'];
+
+function seed(){
+  const s={clientes:[],gastos:[],abonos:[],cobros:[],bandeja:[],seq:0,ui:{tour:true,pool:0,sample:0,last:'robles',sync:null}};
+  const nx=()=>++s.seq;
+  const R=o=>Object.assign({porTope:true,periodico:false,cierre:false,tope:500000,periodicidad:'Cada 30 días',hora:'18:00',minimo:30000,para:'',cc:'',visacion:true,excluirSinRespaldo:true,descontarProvision:true,recordatorio:RECORD[0]},o);
+  const C=o=>{s.clientes.push(Object.assign({pospuestoHasta:null,apertura:null},o));return o.id};
+  const G=(cid,mid,fecha,tipo,concepto,prov,docTipo,docNum,monto,x)=>{const g=Object.assign({id:'g'+nx(),clienteId:cid,materiaId:mid,fecha,tipo,concepto,proveedor:prov,docTipo,docNum,monto,pagador:'estudio',cobrable:true,urgente:false,respaldo:true,archivo:null,cobroId:null,creado:0},x||{});s.gastos.push(g);return g};
+  const A=(cid,fecha,kind,monto,detalle,x)=>{s.abonos.push(Object.assign({id:'a'+nx(),clienteId:cid,fecha,kind,monto,detalle,cobroId:null,materiaId:null,creado:0},x||{}))};
+  const K=o=>s.cobros.push(Object.assign({items:[],pagadoFecha:null,provisionAplicada:0},o));
+  const NOT='Notaría de Santiago',CBR='Conservador de Bienes Raíces de Santiago',CCO='Conservador de Comercio de Santiago',CB='Conservador de Bienes Raíces',CC='Conservador de Comercio';
+
+  C({id:'robles',nombre:'Inmobiliaria Los Robles SpA',rut:'76.123.456-7',abogado:'Paula Márquez',contacto:'Marcela Donoso',email:'pagos@losrobles.example',materiasDesc:'compraventas',
+    materias:[{id:'l14',nombre:'Compraventa Lote 14',corto:'Lote 14'},{id:'l22',nombre:'Compraventa Lote 22',corto:'Lote 22'},{id:'alz',nombre:'Alzamiento hipoteca',corto:'Alzamiento'}],
+    regla:R({periodico:true,tope:500000,para:'pagos@losrobles.example',cc:'paula.marquez@estudio.example; cobranzas@estudio.example'}),apertura:{fecha:'2026-10-02',detalle:'Cobro n.º 0031 pagado'}});
+  const r1=G('robles','l14','2026-10-08','Notaría','Escritura de compraventa',NOT,'Boleta','47.880',162400,{cobroId:34});
+  const r2=G('robles','l14','2026-10-15',CB,'Inscripción de dominio',CBR,'Carátula','2.098.114',118900,{cobroId:34});
+  const r3=G('robles','l14','2026-10-15',CB,'Certificado de hipotecas y gravámenes',CBR,'Boleta','551.207',14200,{cobroId:34});
+  A('robles','2026-10-20','pago',295500,'Transferencia · cobro n.º 0034',{cobroId:34,materiaId:'l14'});
+  G('robles','l22','2026-11-04','Notaría','Escritura de compraventa',NOT,'Boleta','48.112',186300);
+  G('robles','l22','2026-11-11',CB,'Inscripción de dominio',CBR,'Carátula','2.101.903',124600);
+  G('robles','alz','2026-11-18','Notaría','Escritura de alzamiento',NOT,'Boleta','48.407',98500);
+  G('robles','alz','2026-11-24',CB,'Subinscripción de alzamiento',CBR,'Carátula','2.104.020',61800);
+  G('robles','l22','2026-11-25','Notaría','Copias autorizadas y certificados',NOT,'Boleta','48.533',42000);
+  K({numero:31,clienteId:'robles',fecha:'2026-09-30',monto:402800,respaldos:5,estado:'pagado',pagadoFecha:'2026-10-02',motivo:'cierre mensual'});
+  K({numero:34,clienteId:'robles',fecha:'2026-10-16',monto:295500,respaldos:3,estado:'pagado',pagadoFecha:'2026-10-20',motivo:'superar tope',items:[r1.id,r2.id,r3.id]});
+
+  C({id:'fuentes',nombre:'Sucesión Fuentes Ibarra',rut:'8.765.432-1',abogado:'Paula Márquez',contacto:'Ximena Fuentes',email:'ximena.fuentes@correo.example',materiasDesc:'posesión efectiva',
+    materias:[{id:'pe',nombre:'Posesión efectiva',corto:'Posesión efectiva'}],
+    regla:R({periodico:true,periodicidad:PERIODOS[2],tope:400000,para:'ximena.fuentes@correo.example',cc:'paula.marquez@estudio.example; cobranzas@estudio.example'})});
+  G('fuentes','pe','2026-11-03','Diario Oficial','Publicación de aviso de posesión efectiva','Diario Oficial','Factura','4.092',118700);
+  G('fuentes','pe','2026-11-09','Notaría','Protocolización de testamento',NOT,'Boleta','48.204',96200);
+  G('fuentes','pe','2026-11-17',CB,'Inscripción especial de herencia',CBR,'Carátula','2.102.667',143600);
+  G('fuentes','pe','2026-11-20','Otro','Certificados de defunción y nacimiento','Registro Civil e Identificación','Boleta','R-88213',54400);
+
+  C({id:'aconcagua',nombre:'Transportes Aconcagua Ltda.',rut:'77.234.567-8',abogado:'Rodrigo Salas',contacto:'Jorge Pizarro',email:'finanzas@aconcagua.example',materiasDesc:'societario',
+    materias:[{id:'mod',nombre:'Modificación de sociedad',corto:'Modificación'},{id:'cap',nombre:'Aumento de capital',corto:'Aumento de capital'}],
+    regla:R({tope:1000000,para:'finanzas@aconcagua.example',cc:'rodrigo.salas@estudio.example; cobranzas@estudio.example'}),apertura:{fecha:'2026-11-12',detalle:'Cobro n.º 0035 pagado'}});
+  G('aconcagua','mod','2026-11-13','Notaría','Escritura de modificación de sociedad',NOT,'Boleta','48.250',145000);
+  G('aconcagua','mod','2026-11-17',CC,'Inscripción de extracto',CCO,'Boleta','77.019',58700);
+  G('aconcagua','mod','2026-11-18','Diario Oficial','Publicación de extracto','Diario Oficial','Factura','4.118',86300);
+  G('aconcagua','cap','2026-11-19','Notaría','Escritura de aumento de capital',NOT,'Boleta','48.390',210000);
+  G('aconcagua','cap','2026-11-20',CC,'Inscripción de aumento de capital',CCO,'Boleta','77.102',129500);
+  G('aconcagua','cap','2026-11-23','Diario Oficial','Publicación de extracto de aumento','Diario Oficial','Factura','4.205',98000);
+  G('aconcagua','cap','2026-11-24',CC,'Certificados de vigencia',CCO,'Boleta','77.230',73800);
+  G('aconcagua','cap','2026-11-25','Orden de trabajo','Informe de estados financieros (auditor externo)','Auditores Pacífico Ltda.','Orden de trabajo','OT-1190',143500);
+  G('aconcagua','mod','2026-11-26','Notaría','Protocolización de documentos y copias autorizadas',NOT,'Boleta','48.541',105200);
+  K({numero:35,clienteId:'aconcagua',fecha:'2026-11-05',monto:862500,respaldos:7,estado:'pagado',pagadoFecha:'2026-11-12',motivo:'superar tope'});
+
+  C({id:'vertice',nombre:'Constructora Vértice S.A.',rut:'96.345.678-9',abogado:'Rodrigo Salas',contacto:'Daniela Tapia',email:'tesoreria@vertice.example',materiasDesc:'inscripciones CBR',
+    materias:[{id:'ta',nombre:'Inscripción Torre A',corto:'Torre A'},{id:'tb',nombre:'Inscripción Torre B',corto:'Torre B'},{id:'est',nombre:'Estacionamientos y bodegas',corto:'Estac. y bodegas'},{id:'gra',nombre:'Alzamiento de gravámenes',corto:'Gravámenes'}],
+    regla:R({porTope:false,periodico:true,periodicidad:PERIODOS[2],tope:1500000,hora:'09:00',minimo:100000,para:'tesoreria@vertice.example',cc:'rodrigo.salas@estudio.example; cobranzas@estudio.example'}),apertura:{fecha:'2026-11-06',detalle:'Cobro n.º 0030 pagado'}});
+  G('vertice','ta','2026-11-09',CB,'Inscripción de dominio unidades 101-110',CBR,'Carátula','2.103.114',98600);
+  G('vertice','ta','2026-11-10',CB,'Inscripción de hipoteca y prohibiciones',CBR,'Carátula','2.103.290',87300);
+  G('vertice','tb','2026-11-11',CB,'Inscripción de dominio unidades 201-208',CBR,'Carátula','2.103.418',76400);
+  G('vertice','est','2026-11-12',CB,'Inscripción de estacionamientos',CBR,'Carátula','2.103.552',72500);
+  G('vertice','est','2026-11-13',CB,'Inscripción de bodegas',CBR,'Carátula','2.103.601',68900);
+  G('vertice','gra','2026-11-16',CB,'Alzamiento de hipoteca anterior',CBR,'Carátula','2.103.877',61700);
+  G('vertice','ta','2026-11-17','Notaría','Escritura de rectificación',NOT,'Boleta','48.301',58200);
+  G('vertice','tb','2026-11-18',CB,'Certificado de hipotecas y gravámenes',CBR,'Boleta','551.610',52600);
+  G('vertice','tb','2026-11-19','Notaría','Copias autorizadas',NOT,'Boleta','48.352',47800);
+  G('vertice','gra','2026-11-23',CB,'Certificado de dominio vigente',CBR,'Boleta','552.004',41300);
+  G('vertice','ta','2026-11-24',CB,'Inscripción de dominio unidades 111-120',CBR,'Carátula','2.104.558',241000);
+  G('vertice','est','2026-11-25',CB,'Inscripción de servidumbre',CBR,'Carátula','2.104.703',32100);
+  K({numero:30,clienteId:'vertice',fecha:'2026-10-30',monto:1120000,respaldos:9,estado:'pagado',pagadoFecha:'2026-11-06',motivo:'cierre mensual'});
+
+  C({id:'andina',nombre:'Comercial Andina SpA',rut:'76.456.789-0',abogado:'Camila Ibáñez',contacto:'Felipe Araya',email:'pagos@andina.example',materiasDesc:'modificación estatutos',
+    materias:[{id:'am1',nombre:'Modificación de estatutos',corto:'Estatutos'}],
+    regla:R({periodico:true,periodicidad:PERIODOS[1],tope:500000,para:'pagos@andina.example',cc:'camila.ibanez@estudio.example; cobranzas@estudio.example'})});
+  const a1=G('andina','am1','2026-11-10','Notaría','Escritura de modificación de estatutos',NOT,'Boleta','48.201',112500,{cobroId:36});
+  const a2=G('andina','am1','2026-11-12',CC,'Inscripción de extracto',CCO,'Boleta','77.015',51200,{cobroId:36});
+  const a3=G('andina','am1','2026-11-13',CC,'Certificado de vigencia',CCO,'Boleta','77.016',40400,{cobroId:36});
+  G('andina','am1','2026-11-24','Diario Oficial','Publicación de extracto','Diario Oficial','Orden de trabajo','OT-1176',92400,{respaldo:false});
+  K({numero:36,clienteId:'andina',fecha:'2026-11-16',monto:204100,respaldos:3,estado:'enviado',motivo:'periodicidad quincenal',items:[a1.id,a2.id,a3.id]});
+
+  C({id:'riquelme',nombre:'Familia Riquelme Soto',rut:'12.345.678-5',abogado:'Camila Ibáñez',contacto:'Andrés Riquelme',email:'andres.riquelme@correo.example',materiasDesc:'partición',
+    materias:[{id:'rp',nombre:'Partición de herencia',corto:'Partición'}],
+    regla:R({porTope:false,tope:0,para:'andres.riquelme@correo.example',cc:'camila.ibanez@estudio.example; cobranzas@estudio.example'})});
+  A('riquelme','2026-11-02','provision',600000,'Transferencia · provisión de fondos');
+  G('riquelme','rp','2026-11-05','Notaría','Protocolización de partición',NOT,'Boleta','48.150',150000,{pagador:'provision',cobroId:'PROV'});
+  A('riquelme','2026-11-05','aplicacion',150000,'Pagado con provisión de fondos');
+  G('riquelme','rp','2026-11-14',CB,'Inscripción de adjudicación',CBR,'Carátula','2.102.011',100000,{pagador:'provision',cobroId:'PROV'});
+  A('riquelme','2026-11-14','aplicacion',100000,'Pagado con provisión de fondos');
+
+  const orden=(a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;
+  s.gastos.sort(orden).forEach((g,i)=>g.creado=i+1);
+  s.abonos.sort(orden).forEach((a,i)=>a.creado=i+1);
+  s.seq=1000;
+  const B=(o)=>s.bandeja.push(Object.assign({id:'b'+(++s.seq),estado:'nuevo'},o));
+  B({origen:'correo',de:'tasaciones@tasacionesandes.example',asunto:'OT-1187 · Tasación y estudio de títulos, Lote 22',recibido:'2026-11-27T10:15',doc:'ot'});
+  B({origen:'carpeta',recibido:'2026-11-27T09:10',doc:'not'});
+  B({origen:'correo',de:'cobranza@cbr.example',asunto:'Carátula 2.105.221 · Inscripción de dominio',recibido:'2026-11-27T09:35',doc:'cbr'});
+  B({origen:'carpeta',recibido:'2026-11-27T08:50',doc:'scan'});
+  B({origen:'correo',de:'secretaria@estudio.example',asunto:'RV: Boleta 48.533 (reenvío)',recibido:'2026-11-27T08:20',doc:'dup'});
+  s.bandeja.forEach(b=>{const x=DOCS[b.doc];b.sel=x.sug?{clienteId:x.sug.clienteId,materiaId:x.sug.materiaId}:{clienteId:'',materiaId:''}});
+  return s;
+}
+let S;
+function load(){try{const raw=store.get(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.clientes&&o.bandeja)return o}}catch(e){}return seed()}
+function save(){store.set(KEY,JSON.stringify(S))}
+
+/* ================= Dominio ================= */
+const cli=id=>S.clientes.find(c=>c.id===id);
+const matCorto=(c,id)=>{const m=c.materias.find(x=>x.id===id);return m?m.corto:'—'};
+const matNombre=(c,id)=>{const m=c.materias.find(x=>x.id===id);return m?m.nombre:'—'};
+const extOf=b=>b.ext||DOCS[b.doc];
+const docLabel=g=>g.docTipo==='Orden de trabajo'?g.docNum:g.docTipo==='Comprobante sin boleta'?'Comprobante'+(g.docNum?' '+g.docNum:''):g.docTipo+' '+g.docNum;
+function ledger(c){
+  const rows=[];
+  S.gastos.forEach(g=>{if(g.clienteId===c.id)rows.push({t:'g',fecha:g.fecha,ord:0,cr:g.creado,g,materiaId:g.materiaId})});
+  S.abonos.forEach(a=>{if(a.clienteId===c.id)rows.push({t:'a',fecha:a.fecha,ord:1,cr:a.creado,a,materiaId:a.materiaId||null})});
+  rows.sort((x,y)=>x.fecha<y.fecha?-1:x.fecha>y.fecha?1:(x.ord-y.ord||x.cr-y.cr));
+  let s=0;rows.forEach(r=>{if(r.t==='g'){if(r.g.cobrable)s+=r.g.monto}else if(r.a.kind!=='provision')s-=r.a.monto;r.saldo=s});
+  return rows;
+}
+const provision=c=>sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='provision'),a=>a.monto)-sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='aplicacion'),a=>a.monto);
+function proximaFecha(per,base){
+  if(per==='Quincenal')return addDays(base,15);
+  if(per==='Cada 30 días')return addDays(base,30);
+  const y=+HOY.slice(0,4),m=+HOY.slice(5,7)-1;let f=lastBiz(y,m);if(f<HOY)f=lastBiz(m===11?y+1:y,(m+1)%12);return f;
+}
+function info(c){
+  const r=c.regla,L=ledger(c),saldo=L.length?L[L.length-1].saldo:0,prov=provision(c);
+  const pend=S.gastos.filter(g=>g.clienteId===c.id&&g.cobrable&&!g.cobroId);
+  const el=r.excluirSinRespaldo?pend.filter(g=>g.respaldo):pend;
+  const exc=pend.filter(g=>!el.includes(g));
+  const bruto=sum(el,g=>g.monto),provApl=r.descontarProvision?Math.min(prov,bruto):0,neto=bruto-provApl;
+  const byF=(a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.numero-a.numero;
+  const propios=S.cobros.filter(k=>k.clienteId===c.id).sort(byF);
+  const enviados=propios.filter(k=>k.estado==='enviado');
+  const tope=r.tope>0?r.tope:0;
+  const sobreTope=r.porTope&&tope>0&&saldo>tope;
+  let since=null,prevOver=false;
+  L.forEach(x=>{const over=tope>0&&x.saldo>tope;if(over&&!prevOver)since=x.fecha;if(!over)since=null;prevOver=over});
+  const urg=el.some(g=>g.urgente);
+  const base=propios[0]?propios[0].fecha:(L[0]?L[0].fecha:HOY);
+  const prox=r.periodico?proximaFecha(r.periodicidad,base):null;
+  const periodOk=r.periodico&&el.length>0&&neto>=r.minimo;
+  const posp=c.pospuestoHasta&&c.pospuestoHasta>HOY?c.pospuestoHasta:null;
+  let trig=null;
+  if(el.length){if(urg)trig='inmediato';else if(sobreTope)trig='tope';else if(periodOk&&prox<=HOY)trig='periodo'}
+  const natural=trig?HOY:(periodOk?prox:null);
+  let envio=null;
+  if(natural)envio={fecha:posp&&posp>natural?posp:natural,motivo:trig||'periodo'};
+  let est;
+  if(envio&&envio.fecha>natural&&posp)est={k:'posp',tone:'gray',label:'Pospuesto hasta '+d2(posp),prio:1};
+  else if(trig==='inmediato')est={k:'trig',tone:'over',label:'Cobro inmediato · envío hoy',prio:0};
+  else if(trig==='tope')est={k:'trig',tone:'over',label:'Sobre tope · envío hoy',prio:0};
+  else if(trig==='periodo')est={k:'trig',tone:'over',label:'Periodicidad cumplida · envío hoy',prio:0};
+  else if(enviados.length)est={k:'env',tone:'blue',label:'Cobro enviado '+d2(enviados[0].fecha),prio:2};
+  else if(sobreTope)est={k:'falta',tone:'over',label:'Sobre tope · faltan respaldos',prio:0};
+  else if(periodOk)est={k:'prog',tone:'gray',label:'Programado '+d2(prox),prio:1};
+  else if(saldo>0||pend.length)est={k:'acum',tone:'gray',label:'Acumulando gastos',prio:3};
+  else est={k:'ok',tone:'ok',label:'Al día',prio:4};
+  return {L,saldo,prov,pend,el,exc,bruto,provApl,neto,enviados,propios,tope,sobreTope,since,urg,prox,posp,trig,envio,est};
+}
+const nextNumero=()=>Math.max(0,...S.cobros.map(k=>k.numero))+1;
+const reglaCorta=c=>{const r=c.regla,pl={'Cada 30 días':'30 días','Quincenal':'quincenal','Mensual, último día hábil':'fin de mes'}[r.periodicidad];if(r.porTope&&r.periodico)return 'Tope o '+pl;if(r.porTope)return 'Al superar tope';if(r.periodico)return r.periodicidad;return r.descontarProvision?'Descuenta de provisión':'Solo manual'};
+const reglaLarga=c=>{const r=c.regla,pl={'Cada 30 días':'cada 30 días','Quincenal':'quincenal','Mensual, último día hábil':'mensual (último día hábil)'}[r.periodicidad];let t;if(r.porTope&&r.periodico)t='Al superar tope · o '+pl;else if(r.porTope)t='Al superar tope';else if(r.periodico)t=cap(pl);else t=r.descontarProvision?'Descuenta de provisión':'Solo cobro manual';if(r.cierre)t+=' · al cerrar materia';return t};
+const cuando=(c,e)=>(e.fecha===HOY?'Hoy ':cap(dow(e.fecha).slice(0,3))+' '+d2(e.fecha)+' ')+c.regla.hora;
+const pill=(tone,t)=>`<span class="pill ${tone}">${esc(t)}</span>`;
+
+function esDuplicado(proveedor,docNum){
+  if(!norm(docNum))return null;
+  return S.gastos.find(g=>norm(g.proveedor)===norm(proveedor)&&norm(g.docNum)===norm(docNum))||null;
+}
+function coincidencia(b){
+  const x=extOf(b);if(!x||!x.monto)return null;
+  return S.gastos.find(g=>!g.respaldo&&g.monto===x.monto&&norm(g.proveedor)===norm(x.proveedor))||null;
+}
+function validarDraft(d){
+  const e=[],c=cli(d.clienteId);
+  if(!c)e.push(['cli','Selecciona el cliente.']);
+  else if(!d.materiaId||!c.materias.some(m=>m.id===d.materiaId))e.push(['mat','Selecciona la materia o causa.']);
+  if(!d.tipo)e.push(['tipos','Elige el tipo de gasto.']);
+  if(!(d.proveedor||'').trim())e.push(['prov','Indica el proveedor.']);
+  if(d.docTipo!=='Comprobante sin boleta'&&!(d.docNum||'').trim())e.push(['num','Indica el n.º de documento.']);
+  if(!d.fecha||d.fecha>HOY)e.push(['fec','La fecha no puede estar vacía ni ser posterior a hoy.']);
+  if(!(d.monto>0))e.push(['monto','Indica un monto mayor a cero.']);
+  if(!(d.glosa||'').trim())e.push(['glosa','Escribe la glosa que verá el cliente.']);
+  const dup=esDuplicado(d.proveedor,d.docNum);
+  if(dup)e.push(['num',`Este documento ya fue registrado (${docLabel(dup)}, ${dmy(dup.fecha)}). No se puede duplicar.`]);
+  if(c&&d.cobrable&&d.pagador==='provision'&&provision(c)<d.monto)e.push(['pago',`La provisión disponible (${clp(provision(c))}) no alcanza para este gasto.`]);
+  if(!d.cobrable&&d.pagador==='provision')e.push(['pago','Un gasto no cobrable no puede pagarse con la provisión del cliente.']);
+  return e;
+}
+function registrarGasto(d){
+  const errs=validarDraft(d);if(errs.length)return {errs};
+  const c=cli(d.clienteId);
+  const g={id:'g'+(++S.seq),clienteId:c.id,materiaId:d.materiaId,fecha:d.fecha,tipo:d.tipo,concepto:d.glosa.trim(),proveedor:d.proveedor.trim(),docTipo:d.docTipo,docNum:(d.docNum||'').trim(),monto:d.monto,pagador:d.pagador,cobrable:d.cobrable,urgente:d.cobrable&&d.urgente&&d.pagador!=='provision',respaldo:!!d.archivo,archivo:d.archivo||null,cobroId:null,creado:++S.seq};
+  if(g.cobrable&&d.pagador==='provision'){g.cobroId='PROV';S.abonos.push({id:'a'+(++S.seq),clienteId:c.id,fecha:d.fecha,kind:'aplicacion',monto:d.monto,detalle:'Pagado con provisión de fondos',cobroId:null,materiaId:null,creado:++S.seq})}
+  S.gastos.push(g);S.ui.last=c.id;save();return {g,c};
+}
+function enviarCobro(c){
+  const i=info(c);if(!i.el.length)return null;
+  const numero=nextNumero();
+  const motivo={inmediato:'cobro inmediato',tope:'superar tope',periodo:'periodicidad'}[i.trig]||'envío manual';
+  const k={numero,clienteId:c.id,fecha:HOY,bruto:i.bruto,provisionAplicada:i.provApl,monto:i.neto,items:i.el.map(g=>g.id),respaldos:i.el.filter(g=>g.respaldo).length,estado:i.neto>0?'enviado':'pagado',pagadoFecha:i.neto>0?null:HOY,motivo};
+  i.el.forEach(g=>g.cobroId=numero);
+  S.cobros.push(k);
+  if(i.provApl>0)S.abonos.push({id:'a'+(++S.seq),clienteId:c.id,fecha:HOY,kind:'aplicacion',monto:i.provApl,detalle:'Provisión aplicada al cobro n.º '+pad(numero),cobroId:numero,materiaId:null,creado:++S.seq});
+  c.pospuestoHasta=null;save();return k;
+}
+function pagadoDe(k){return sum(S.abonos.filter(a=>a.kind==='pago'&&a.cobroId===k.numero),a=>a.monto)}
+function registrarPago(c,kind,monto,fecha,detalle,cobro){
+  S.abonos.push({id:'a'+(++S.seq),clienteId:c.id,fecha,kind,monto,detalle,cobroId:cobro?cobro.numero:null,materiaId:null,creado:++S.seq});
+  if(cobro&&kind==='pago'&&pagadoDe(cobro)>=cobro.monto){cobro.estado='pagado';cobro.pagadoFecha=fecha}
+  save();
+}
+
+/* ================= UI base ================= */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4600)}
+let lastFocus=null;
+function openModal(title,body,bind){
+  closeModal();lastFocus=document.activeElement;
+  const m=document.createElement('div');m.className='modal-bg';m.id='modal';
+  m.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mh"><h2 id="mtitle">${esc(title)}</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div><div class="mb">${body}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('mousedown',e=>{if(e.target===m)closeModal()});
+  m.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModal()});
+  if(bind)bind(m);
+  const f=m.querySelector('input:not([type=hidden]),select,textarea,.mf .btn.pri,.mf .btn')||m.querySelector('.x');f.focus();
+}
+function closeModal(){const m=$('#modal');if(m){m.remove();if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}}
+document.addEventListener('keydown',e=>{
+  const m=$('#modal');if(!m)return;
+  if(e.key==='Escape'){closeModal();return}
+  if(e.key==='Tab'){const f=$$('a[href],button:not([disabled]),input:not([disabled]),select,textarea',m).filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+function setNav(name){
+  const nuevos=S.bandeja.filter(b=>b.estado==='nuevo').length;
+  const L=[['panel','#/panel','Panel general'],['bandeja','#/bandeja','Bandeja de rendiciones',nuevos],['cliente','#/cliente/'+S.ui.last,'Cuentas corrientes'],['registro','#/registro','Registrar gasto'],['cobro','#/cobro/'+S.ui.last,'Cobros automáticos']];
+  $('#navlinks').innerHTML=L.map(([k,h,t,n])=>`<a class="nl ${k===name?'on':''}" href="${h}" ${k===name?'aria-current="page"':''}><span>${t}</span>${n?`<span class="badge" aria-label="${n} por asignar">${n}</span>`:''}</a>`).join('')+
+   `<span class="nl soon" aria-disabled="true"><span>Provisiones de fondos</span><em>Próximamente</em></span><span class="nl soon" aria-disabled="true"><span>Reportes</span><em>Próximamente</em></span>`;
+}
+function openDoc(g){
+  const c=cli(g.clienteId);
+  openModal('Respaldo del gasto',`<div class="paper"><div class="ph">${esc(g.proveedor)}</div><div class="pt">${esc(g.docTipo.toUpperCase())} N.º ${esc(g.docNum||'—')}</div>
+  <dl class="kv2"><dt>Fecha</dt><dd>${dmy(g.fecha)}</dd><dt>Cliente</dt><dd>${esc(c.nombre)}</dd><dt>Materia</dt><dd>${esc(matNombre(c,g.materiaId))}</dd><dt>Concepto</dt><dd>${esc(g.concepto)}</dd>${g.archivo?`<dt>Archivo</dt><dd>${esc(g.archivo)}</dd>`:''}</dl>
+  <div class="pm">${clp(g.monto)}</div></div><p class="xs muted">Vista de ejemplo. En la versión final aquí se abre el PDF o la imagen original recibida.</p><div class="mf"><button type="button" class="btn pri" data-close>Cerrar</button></div>`);
+}
+
+/* ================= Vista: Panel ================= */
+let pFiltro='todos',pQuery='';
+function viewPanel(main){
+  const all=S.clientes.map(c=>({c,i:info(c)}));
+  const nuevos=S.bandeja.filter(b=>b.estado==='nuevo').length;
+  const porCobrar=sum(all,x=>Math.max(0,x.i.saldo)),conSaldo=all.filter(x=>x.i.saldo>0).length;
+  const abiertos=S.gastos.filter(g=>g.cobrable&&(!g.cobroId||(S.cobros.find(k=>k.numero===g.cobroId)||{}).estado==='enviado')).length;
+  const sobre=all.filter(x=>x.i.sobreTope).length;
+  const mes=HOY.slice(0,7),kn=S.cobros.filter(k=>k.fecha.startsWith(mes));
+  const knM=sum(kn,k=>k.monto),knP=sum(kn.filter(k=>k.estado==='pagado'),k=>k.monto),pct=knM?Math.round(knP/knM*100):0;
+  const fondos=sum(S.clientes,c=>Math.max(0,provision(c)));
+  const sinResp=S.gastos.filter(g=>g.cobrable&&!g.respaldo).length;
+  const horas=[...new Set(all.filter(x=>x.i.envio&&x.i.envio.fecha===HOY).map(x=>x.c.regla.hora))].sort();
+  const prox=all.filter(x=>x.i.envio).sort((a,b)=>(a.i.envio.fecha+a.c.regla.hora).localeCompare(b.i.envio.fecha+b.c.regla.hora));
+  const rec=S.gastos.slice().sort((a,b)=>b.creado-a.creado).slice(0,4);
+  const f=dt(HOY);
+  main.innerHTML=`
+  <header class="head"><div><div class="date">${cap(DIAS[f.getUTCDay()])} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]} de ${f.getUTCFullYear()}</div><h1>Gastos por rendir y cobrar</h1></div>
+   <div class="row"><a class="btn pri" href="#/bandeja">Revisar bandeja${nuevos?' ('+nuevos+')':''}</a><a class="btn" href="#/registro">+ Registrar gasto</a><a class="btn" href="#/cobro/${(all.filter(x=>x.i.el.length).sort((a,b)=>a.i.est.prio-b.i.est.prio)[0]||{c:{id:S.ui.last}}).c.id}">Generar cobro manual</a></div></header>
+  ${S.ui.tour?`<section class="tour" aria-label="Recorrido sugerido"><div><div class="b">Demo interactiva · todo funciona con datos de ejemplo</div><ol class="sm"><li><a href="#/bandeja">Bandeja</a>: sincroniza el correo y la carpeta, y confirma a qué cliente va cada rendición.</li><li><a href="#/cliente/robles">Cuenta corriente</a>: mira cómo cambió el saldo del cliente y su respaldo.</li><li><a href="#/cobro/robles">Cobro automático</a>: ajusta la regla, revisa el correo y apruébalo.</li><li>Vuelve a la cuenta y marca el pago recibido.</li></ol></div><button type="button" class="btn sm" data-act="tour-off">Ocultar</button></section>`:''}
+  <section class="kpis" aria-label="Indicadores">
+   <a class="kpi pri" href="#/bandeja"><div class="kt">Rendiciones por asignar</div><div class="kv">${nuevos}</div><div class="ks">Llegadas por correo y carpeta</div></a>
+   <div class="kpi"><div class="kt">Gastos por cobrar</div><div class="kv">${clp(porCobrar)}</div><div class="ks">${conSaldo} clientes · ${abiertos} gastos</div></div>
+   <div class="kpi"><div class="kt">Clientes sobre su tope</div><div class="kv" style="color:${sobre?'var(--warn)':'inherit'}">${sobre}</div><div class="ks">${sobre?'Cobro automático se envía hoy '+(horas.join(' / ')||'—'):'Ninguno por ahora'}</div></div>
+   <div class="kpi"><div class="kt">Cobros enviados en ${MESES[f.getUTCMonth()]}</div><div class="kv">${kn.length}</div><div class="ks">${kn.length?clp(knM)+' · '+pct+'% ya pagado':'—'}</div></div>
+   <div class="kpi"><div class="kt">Fondos provisionados</div><div class="kv">${clp(fondos)}</div><div class="ks">Anticipos de clientes sin usar</div></div>
+   <div class="kpi ${sinResp?'warn':''}"><div class="kt">Gastos sin respaldo</div><div class="kv">${sinResp}</div><div class="ks">No se pueden cobrar hasta adjuntar boleta</div></div>
+  </section>
+  <section class="card" aria-label="Cuentas corrientes">
+   <div class="cardhead"><h2>Cuenta corriente de gastos por cliente</h2>
+    <div class="row" style="gap:8px"><label for="buscar" style="position:absolute;left:-9999px">Buscar cliente</label><input id="buscar" type="search" placeholder="Buscar cliente o materia" style="min-width:240px;width:auto">
+     <button type="button" class="btn sm seg" data-filtro="todos">Todos</button><button type="button" class="btn sm seg warnt" data-filtro="sobre">Sobre tope</button><button type="button" class="btn sm seg" data-filtro="pend">Cobro pendiente</button></div></div>
+   <div class="scroll"><table><thead><tr><th>Cliente</th><th>Materias</th><th class="num">Saldo por cobrar</th><th style="min-width:180px">Uso del tope</th><th>Regla de cobro</th><th>Estado</th><th></th></tr></thead><tbody id="filas"></tbody></table></div>
+  </section>
+  <div class="grid2">
+   <section class="card pad" aria-label="Próximos envíos"><h2 style="margin-bottom:12px">Próximos correos de cobro automático</h2>
+    ${prox.length?prox.map(x=>{const e=x.i.envio,n=x.i.el.filter(g=>g.respaldo).length;const mot=e.motivo==='tope'?`Superó tope de ${clp(x.c.regla.tope)}`:e.motivo==='inmediato'?'Cobro inmediato solicitado':({'Quincenal':'Cierre quincenal','Cada 30 días':'Cada 30 días','Mensual, último día hábil':'Cierre mensual'}[x.c.regla.periodicidad]);
+      return `<a class="li" href="#/cobro/${x.c.id}"><div><div class="b">${esc(x.c.nombre)}</div><div class="xs muted">${mot} · ${n} respaldos</div></div><div style="text-align:right"><div class="b">${clp(x.i.neto)}</div><div class="xs muted">${cuando(x.c,e)}</div></div></a>`}).join(''):'<p class="muted sm">No hay cobros programados.</p>'}</section>
+   <section class="card pad" aria-label="Gastos recientes"><h2 style="margin-bottom:12px">Últimos gastos registrados</h2>
+    ${rec.map(g=>{const c=cli(g.clienteId);return `<a class="li" href="#/cliente/${c.id}"><div><div class="b">${esc(TIPO_CORTO[g.tipo]||g.tipo)} · ${esc(g.concepto)}</div><div class="xs muted">${esc(c.nombre)} · ${esc(docLabel(g))}</div></div><div style="text-align:right"><div class="b">${clp(g.monto)}</div>${g.respaldo?'<div class="xs ok">Respaldo adjunto</div>':'<div class="xs warnc">Falta respaldo</div>'}</div></a>`}).join('')}</section>
+  </div>`;
+  const q=$('#buscar');q.value=pQuery;
+  const filas=()=>{
+    const nq=norm(pQuery);
+    const rows=all.filter(x=>{
+      if(pFiltro==='sobre'&&!x.i.sobreTope)return false;
+      if(pFiltro==='pend'&&!(x.i.saldo>0))return false;
+      if(nq&&!norm(x.c.nombre+' '+x.c.abogado+' '+x.c.materias.map(m=>m.nombre).join(' ')+' '+x.c.materiasDesc).includes(nq))return false;return true})
+      .sort((a,b)=>a.i.est.prio-b.i.est.prio||b.i.saldo-a.i.saldo);
+    $('#filas').innerHTML=rows.length?rows.map(({c,i})=>{
+      const pc=i.tope?Math.round(i.saldo/i.tope*100):0,col=pc>100?'#C2410C':'#0F5D5E';
+      const tt=i.tope?`${pc}% de ${clp(i.tope)}`:(i.prov>0?'Provisión disponible '+clp(i.prov):'Sin tope');
+      return `<tr><td><div class="b">${esc(c.nombre)}</div><div class="xs muted">Resp.: ${esc(c.abogado)}</div></td><td>${c.materias.length} · ${esc(c.materiasDesc)}</td><td class="num b">${clp(Math.max(0,i.saldo))}</td><td><div class="bar"><div style="width:${Math.min(pc,100)}%;background:${col}"></div></div><div class="xs muted" style="margin-top:4px">${tt}</div></td><td class="sm">${esc(reglaCorta(c))}</td><td>${pill(i.est.tone,i.est.label)}</td><td><a class="b sm" href="#/cliente/${c.id}">Ver cuenta</a></td></tr>`}).join(''):'<tr><td colspan="7" class="muted" style="text-align:center;padding:28px">No hay clientes que coincidan con el filtro.</td></tr>';
+  };
+  const marcar=()=>$$('[data-filtro]',main).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filtro===pFiltro)));
+  marcar();filas();
+  q.addEventListener('input',()=>{pQuery=q.value;filas()});
+  $$('[data-filtro]',main).forEach(b=>b.addEventListener('click',()=>{pFiltro=b.dataset.filtro;marcar();filas()}));
+}
+
+/* ================= Vista: Bandeja ================= */
+let bTab='nuevo';
+const hora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const recibidoTxt=r=>(r.slice(0,10)===HOY?'hoy ':d2(r.slice(0,10))+' ')+r.slice(11,16);
+function cardBandeja(b){
+  const x=extOf(b),sug=x.sug,datos=!!x.monto;
+  const sel=b.sel||{clienteId:'',materiaId:''},c=cli(sel.clienteId);
+  const dup=datos?esDuplicado(x.proveedor,x.docNum):null,adj=datos?coincidencia(b):null;
+  const origen=b.origen==='correo'?`<span class="tag mail-t">Correo</span> ${esc(b.de||'')}`:`<span class="tag fold">Carpeta</span> ${esc(b.ruta||RUTA)}`;
+  let centro,acc,izq;
+  izq=`<div>${origen}<div class="b" style="margin-top:8px">${esc(b.asunto||x.archivo)}</div><div class="xs muted">${b.asunto?'Adjunto: '+esc(x.archivo)+' · ':''}recibido ${recibidoTxt(b.recibido)}</div></div>`;
+  if(b.estado==='asignado'){
+    const cc=cli(b.res.clienteId);
+    centro=datos?`<dl class="kv2"><dt>Proveedor</dt><dd>${esc(x.proveedor)}</dd><dt>Documento</dt><dd>${esc(x.docTipo)} ${esc(x.docNum)}</dd><dt>Monto</dt><dd>${clp(x.monto)}</dd></dl>`:'';
+    acc=`<div><div class="ok b">${b.res.tipo==='adjunto'?'Adjuntado como respaldo del gasto sin respaldo':'Registrado en la cuenta'}</div><div class="sm">${esc(cc.nombre)}</div><a class="btn sm" style="margin-top:10px" href="#/cliente/${cc.id}${b.res.gastoId?'?nuevo='+b.res.gastoId:''}">Ver cuenta</a></div>`;
+  }else if(b.estado==='descartado'){
+    centro=datos?`<dl class="kv2"><dt>Proveedor</dt><dd>${esc(x.proveedor)}</dd><dt>Monto</dt><dd>${clp(x.monto)}</dd></dl>`:'';
+    acc=`<div><div class="muted b">Descartado: no corresponde a un gasto</div><button type="button" class="btn sm" style="margin-top:10px" data-act="b-restaurar" data-id="${b.id}">Restaurar a la bandeja</button></div>`;
+  }else{
+    centro=datos?`<dl class="kv2"><dt>Proveedor</dt><dd>${esc(x.proveedor)}</dd><dt>Documento</dt><dd>${esc(x.docTipo)} ${esc(x.docNum)}</dd><dt>Fecha</dt><dd>${dmy(x.fecha)}</dd><dt>Monto</dt><dd>${clp(x.monto)}</dd><dt>Concepto</dt><dd>${esc(x.glosa)}</dd></dl>`:
+     `<div class="notice info sm">Archivo recibido sin lectura automática en esta demo. Usa «Completar datos» para ingresarlos y registrarlo.</div>`;
+    const matOpts=c?`<option value="">Materia…</option>`+c.materias.map(m=>`<option value="${m.id}" ${m.id===sel.materiaId?'selected':''}>${esc(m.nombre)}</option>`).join(''):'<option value="">Materia…</option>';
+    let aviso='';
+    if(dup)aviso=`<div class="notice err sm" style="margin-bottom:8px">Posible duplicado: ya existe ${esc(docLabel(dup))} registrada el ${dmy(dup.fecha)}.</div>`;
+    else if(adj){const ac=cli(adj.clienteId);aviso=`<div class="notice info sm" style="margin-bottom:8px"><b>Coincide con un gasto sin respaldo:</b> ${esc(adj.concepto)} · ${clp(adj.monto)} (${esc(ac.nombre)}). Se puede adjuntar como su respaldo.</div>`}
+    else if(sug)aviso=`<div class="sm" style="margin-bottom:6px"><span class="pill ${sug.conf>=90?'ok':'gray'}">${sug.conf>=90?'Alta':'Media'} · ${sug.conf}%</span> <span class="muted">${esc(sug.motivo)}</span></div>`;
+    else if(datos)aviso=`<div class="notice sm" style="margin-bottom:8px">${esc(x.nota||'No se pudo identificar el cliente.')}</div>`;
+    const lista=adj?'':`<div class="bsel"><div><label class="xs" for="bc-${b.id}">Cliente</label><select id="bc-${b.id}" data-bsel="cli" data-id="${b.id}"><option value="">Cliente…</option>${S.clientes.map(k=>`<option value="${k.id}" ${k.id===sel.clienteId?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div><div><label class="xs" for="bm-${b.id}">Materia</label><select id="bm-${b.id}" data-bsel="mat" data-id="${b.id}">${matOpts}</select></div></div>`;
+    const ok=adj||(datos&&!dup&&c&&sel.materiaId);
+    acc=`<div>${aviso}${lista}<div class="row" style="gap:8px">${datos?`<button type="button" class="btn pri sm" ${ok?'':'disabled'} data-act="b-confirmar" data-id="${b.id}">${adj?'Adjuntar como respaldo':'Confirmar y registrar'}</button>`:''}<a class="btn sm" href="#/registro?doc=${b.id}">${datos?'Revisar':'Completar datos'}</a><button type="button" class="btn sm" data-act="b-descartar" data-id="${b.id}">Descartar</button></div></div>`;
+  }
+  return `<article class="doc" id="card-${b.id}" aria-label="${esc(x.archivo)}">${izq}<div>${centro}</div>${acc}</article>`;
+}
+function viewBandeja(main){
+  const cnt=e=>S.bandeja.filter(b=>b.estado===e).length;
+  main.innerHTML=`
+  <header class="head"><div><h1>Bandeja de rendiciones</h1><p class="sub">Boletas, órdenes de trabajo y facturas que llegan al correo del estudio o a la carpeta compartida. El sistema las lee y propone a qué cliente y materia imputarlas; tú sólo confirmas.</p></div>
+   <div class="row"><button type="button" class="btn pri" data-act="sync" id="bSync">Sincronizar ahora</button><button type="button" class="btn" data-act="import">Importar archivos de una carpeta</button><input type="file" id="fileImp" multiple accept=".pdf,image/*" hidden></div></header>
+  <section class="card pad" aria-label="Fuentes conectadas"><div class="row" style="gap:12px;align-items:stretch">
+   <div class="src"><span class="dot" aria-hidden="true"></span><div><div class="b">Correo · rendiciones@estudio.example</div><div class="xs muted">Lee los adjuntos (PDF e imágenes) de los correos recibidos</div></div></div>
+   <div class="src"><span class="dot" aria-hidden="true"></span><div><div class="b">Carpeta · ${esc(RUTA)}</div><div class="xs muted">Revisa archivos nuevos cada 10 minutos</div></div></div>
+   <div class="src" style="flex-basis:200px"><div><div class="b">Última lectura</div><div class="xs muted" id="bSyncT">${S.ui.sync?'hoy '+S.ui.sync:'hoy 10:20'}</div></div></div></div>
+   <p class="xs muted" style="margin-top:10px">En esta demo las conexiones son simuladas: al sincronizar llegan documentos de ejemplo. También puedes importar tus propios archivos, que quedan en la bandeja para completar sus datos.</p></section>
+  <section class="card" aria-label="Documentos recibidos"><div class="cardhead"><div class="row" role="tablist" style="gap:8px">
+   ${[['nuevo','Por asignar'],['asignado','Asignadas'],['descartado','Descartadas']].map(([k,t])=>`<button type="button" role="tab" class="btn sm seg" data-btab="${k}" aria-pressed="${bTab===k}">${t} (${cnt(k)})</button>`).join('')}</div></div>
+   <div id="lista"></div></section>`;
+  const pintar=()=>{const l=S.bandeja.filter(b=>b.estado===bTab).sort((a,b)=>b.recibido.localeCompare(a.recibido));
+    $('#lista').innerHTML=l.length?l.map(cardBandeja).join(''):`<p class="muted" style="padding:28px;text-align:center">${bTab==='nuevo'?'No hay rendiciones por asignar. Pulsa «Sincronizar ahora» para buscar documentos nuevos.':'Nada por aquí todavía.'}</p>`};
+  pintar();
+  $$('[data-btab]',main).forEach(b=>b.addEventListener('click',()=>{bTab=b.dataset.btab;$$('[data-btab]',main).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar()}));
+  $('#lista').addEventListener('change',e=>{
+    const t=e.target.closest('[data-bsel]');if(!t)return;
+    const b=S.bandeja.find(x=>x.id===t.dataset.id);
+    if(t.dataset.bsel==='cli'){const c=cli(t.value);b.sel={clienteId:t.value,materiaId:c&&c.materias.length===1?c.materias[0].id:''}}else b.sel.materiaId=t.value;
+    save();const card=$('#card-'+b.id);card.outerHTML=cardBandeja(b);const n=$('#'+(t.dataset.bsel==='cli'?'bc-':'bm-')+b.id);if(n)n.focus();
+  });
+  $('#fileImp').addEventListener('change',e=>{
+    const fs=Array.from(e.target.files);if(!fs.length)return;
+    fs.forEach(f=>S.bandeja.push({id:'b'+(++S.seq),estado:'nuevo',origen:'carpeta',ruta:'Importado desde tu equipo',recibido:HOY+'T'+hora(),ext:{archivo:f.name},sel:{clienteId:'',materiaId:''}}));
+    save();setNav('bandeja');toast(`${fs.length} archivo(s) importado(s) a la bandeja.`);bTab='nuevo';viewBandeja(main);
+  });
+}
+function bandejaAccion(act,id){
+  const b=S.bandeja.find(x=>x.id===id);if(!b)return;
+  if(act==='b-descartar'){b.estado='descartado';save();toast('Documento descartado. Puedes restaurarlo desde «Descartadas».')}
+  else if(act==='b-restaurar'){b.estado='nuevo';save();toast('Documento devuelto a la bandeja.')}
+  else if(act==='b-confirmar'){
+    const x=extOf(b),adj=coincidencia(b);
+    if(adj){adj.respaldo=true;adj.archivo=x.archivo;b.estado='asignado';b.res={tipo:'adjunto',clienteId:adj.clienteId,gastoId:adj.id};save();toast(`Respaldo adjuntado a «${adj.concepto}». El gasto ya puede cobrarse.`)}
+    else{
+      const d={clienteId:b.sel.clienteId,materiaId:b.sel.materiaId,tipo:x.tipo,proveedor:x.proveedor,docTipo:x.docTipo,docNum:x.docNum,fecha:x.fecha,monto:x.monto,pagador:'estudio',glosa:x.glosa,cobrable:true,urgente:false,archivo:x.archivo};
+      const r=registrarGasto(d);if(r.errs){toast(r.errs[0][1]);return}
+      b.estado='asignado';b.res={tipo:'gasto',clienteId:r.c.id,gastoId:r.g.id};save();
+      toast(`Registrado en ${r.c.nombre}: ${clp(x.monto)}. Nuevo saldo ${clp(info(r.c).saldo)}.`);
+    }
+  }
+  setNav('bandeja');route();
+}
+function sincronizar(btn){
+  btn.disabled=true;btn.textContent='Leyendo correo y carpeta…';
+  setTimeout(()=>{
+    const nuevos=POOL.slice(S.ui.pool,S.ui.pool+2);S.ui.pool+=nuevos.length;
+    nuevos.forEach(p=>{const x=DOCS[p.doc];S.bandeja.push(Object.assign({id:'b'+(++S.seq),estado:'nuevo',recibido:HOY+'T'+hora(),sel:x.sug?{clienteId:x.sug.clienteId,materiaId:x.sug.materiaId}:{clienteId:'',materiaId:''}},p))});
+    S.ui.sync=hora();save();bTab='nuevo';setNav('bandeja');
+    toast(nuevos.length?`${nuevos.length} documento(s) nuevo(s) leídos desde correo y carpeta.`:'No hay documentos nuevos en el correo ni en la carpeta.');
+    route();
+  },1100);
+}
+
+/* ================= Vista: Cliente ================= */
+let mFiltro='',pendAdj=null;
+function viewCliente(main,id,q){
+  const c=cli(id);if(!c){location.hash='#/cliente/'+S.ui.last;return}
+  if(S.ui.last!==c.id){S.ui.last=c.id;mFiltro='';save()}
+  setNav('cliente');
+  const i=info(c),r=c.regla,nuevo=q.get('nuevo');
+  const rows=i.L.filter(x=>!mFiltro||x.materiaId===mFiltro||(x.t==='a'&&!x.materiaId));
+  const abr=c.apertura?`<tr><td class="sm" style="white-space:nowrap">${dmy(c.apertura.fecha)}</td><td>—</td><td><div class="b">Saldo anterior</div><div class="xs muted">${esc(c.apertura.detalle)}</div></td><td class="sm">—</td><td></td><td></td><td class="num b">$0</td><td></td></tr>`:'';
+  const fila=x=>{
+    if(x.t==='g'){const g=x.g;const pend=g.cobrable&&!g.cobroId;
+      return `<tr class="${!g.cobrable?'noc':pend?'pend':''} ${g.id===nuevo?'flash':''}" id="row-${g.id}"><td class="sm" style="white-space:nowrap">${dmy(g.fecha)}</td><td>${esc(matNombre(c,g.materiaId))}</td><td><div class="b">${esc(g.concepto)}</div><div class="xs muted">${esc(g.proveedor)}${g.monto>UMBRAL&&g.cobrable?' · gasto mayor a '+clp(UMBRAL):''}</div></td><td class="sm">${esc(docLabel(g))}</td><td class="num">${g.cobrable?clp(g.monto):'—'}</td><td></td><td class="num b">${g.cobrable?clp(x.saldo):'<span class="xs muted">No cobrable</span>'}</td><td>${g.respaldo?`<button type="button" class="btn sm" data-act="ver-resp" data-id="${g.id}">PDF</button>`:`<span class="warnc xs">Falta respaldo</span><br><button type="button" class="btn sm" style="margin-top:4px" data-act="adjuntar" data-id="${g.id}">Adjuntar</button>`}</td></tr>`}
+    const a=x.a,lab={pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Aplicación de provisión'}[a.kind];
+    return `<tr><td class="sm" style="white-space:nowrap">${dmy(a.fecha)}</td><td>${a.materiaId?esc(matNombre(c,a.materiaId)):'—'}</td><td><div class="b">${lab}</div><div class="xs muted">${esc(a.detalle)}</div></td><td class="sm">${a.kind==='pago'?'Comprobante':'—'}</td><td></td><td class="num ok" ${a.kind==='provision'?'title="Queda como fondo disponible; no reduce el saldo por cobrar"':''}>${clp(a.monto)}${a.kind==='provision'?'<div class="xs muted">fondo</div>':''}</td><td class="num b">${clp(x.saldo)}</td><td></td></tr>`};
+  const cobros=i.propios;
+  const envTxt=i.envio?(i.envio.fecha===HOY?'hoy ':d2(i.envio.fecha)+' ')+r.hora:'—';
+  main.innerHTML=`
+  <div class="row" style="justify-content:space-between"><a class="sm" href="#/panel" style="text-decoration:none">← Volver al panel</a><div class="row" style="gap:8px"><label for="selCli" class="xs" style="margin:0">Cliente</label><select id="selCli" style="width:auto;min-width:220px;padding:8px 10px">${S.clientes.map(k=>`<option value="${k.id}" ${k.id===c.id?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div></div>
+  <header class="head" style="align-items:flex-start"><div><h1>${esc(c.nombre)}</h1><div class="sm muted" style="margin-top:6px">RUT ${esc(c.rut)} · Abogado responsable ${esc(c.abogado)} · Cobros a ${esc(r.para||c.email)}</div></div>
+   <div class="row"><a class="btn" href="#/registro?cliente=${c.id}">+ Gasto</a><button type="button" class="btn" data-act="modal-pago">Registrar pago / provisión</button><a class="btn pri" href="#/cobro/${c.id}" ${i.neto>0||i.el.length?'':'aria-disabled="true"'}>${i.el.length?'Cobrar ahora '+clp(i.neto):'Nada por cobrar'}</a></div></header>
+  <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px" aria-label="Resumen de la cuenta">
+   <div class="kpi"><div class="kt">Saldo por cobrar</div><div class="kv" style="font-size:24px;color:${i.sobreTope?'var(--warn)':'inherit'}">${clp(Math.max(0,i.saldo))}</div></div>
+   <div class="kpi"><div class="kt">Tope de gastos</div><div class="kv" style="font-size:24px">${i.tope?clp(i.tope):'Sin tope'}</div><div class="ks">${i.sobreTope?'Superado el '+d2(i.since):i.tope?'Disponible '+clp(Math.max(0,i.tope-i.saldo)):''}</div></div>
+   <div class="kpi"><div class="kt">Provisión de fondos disponible</div><div class="kv" style="font-size:24px">${clp(Math.max(0,i.prov))}</div></div>
+   <div class="kpi"><div class="kt">Regla de cobro</div><div class="kv" style="font-size:15px;margin-top:6px">${esc(reglaLarga(c))}</div><div class="ks">Próximo envío: ${envTxt}</div></div></section>
+  <section class="card" aria-label="Movimientos"><div class="cardhead"><h2>Cuenta corriente de gastos</h2><div class="row" style="gap:8px"><label for="materia" class="sm muted" style="margin:0;font-weight:400">Materia</label><select id="materia" style="width:auto;padding:9px 10px"><option value="">Todas (${c.materias.length})</option>${c.materias.map(m=>`<option value="${m.id}" ${m.id===mFiltro?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select><button type="button" class="btn sm" data-act="export">Exportar cartola</button></div></div>
+   <div class="scroll"><table><thead><tr><th>Fecha</th><th>Materia</th><th>Concepto</th><th>Documento</th><th class="num">Cargo</th><th class="num">Abono</th><th class="num">Saldo</th><th>Respaldo</th></tr></thead><tbody>${mFiltro?'':abr}${rows.map(fila).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Sin movimientos.</td></tr>'}</tbody></table></div>
+   <p class="xs muted" style="padding:10px 20px 14px">Las filas con fondo cremado son gastos aún no cobrados.${mFiltro?' El saldo corresponde a la cuenta completa del cliente.':''}</p></section>
+  <section class="card pad" aria-label="Historial de cobros"><h2 style="margin-bottom:10px">Cobros enviados a este cliente</h2>
+   ${cobros.length?cobros.map(k=>{const mes=MESES[+k.fecha.slice(5,7)-1],pg=pagadoDe(k);return `<div class="li" style="align-items:center"><div><div class="b">Cobro n.º ${pad(k.numero)} · ${mes}</div><div class="xs muted">Enviado ${d2(k.fecha)} por ${esc(k.motivo)} · ${k.respaldos} respaldos${k.provisionAplicada?' · provisión aplicada '+clp(k.provisionAplicada):''}</div></div><div class="row" style="gap:14px"><div style="text-align:right"><div class="b">${clp(k.monto)}</div>${k.estado==='pagado'?`<div class="xs ok">${k.monto?'Pagado '+d2(k.pagadoFecha):'Cubierto con provisión'}</div>`:`<div class="xs" style="color:var(--blue)">Enviado · esperando pago${pg?' ('+clp(pg)+' abonado)':''}</div>`}</div>${k.estado==='enviado'?`<button type="button" class="btn sm" data-act="pagar-cobro" data-n="${k.numero}">Marcar como pagado</button>`:''}</div></div>`}).join(''):'<p class="muted sm">Todavía no se han enviado cobros.</p>'}</section>
+  <input type="file" id="fileAdj" accept=".pdf,image/*" hidden>`;
+  $('#selCli').addEventListener('change',e=>{location.hash='#/cliente/'+e.target.value});
+  $('#materia').addEventListener('change',e=>{mFiltro=e.target.value;route()});
+  $('#fileAdj').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f||!pendAdj)return;const g=S.gastos.find(x=>x.id===pendAdj);if(!g)return;
+    g.respaldo=true;g.archivo=f.name;pendAdj=null;save();toast('Respaldo adjuntado. El gasto ya puede incluirse en el cobro.');route();
+  });
+  if(nuevo){const r0=$('#row-'+nuevo);if(r0)r0.scrollIntoView({block:'center'})}
+}
+function modalPago(c){
+  const i=info(c),env=i.enviados;
+  openModal('Registrar pago / provisión',`<form id="fPago" class="form" novalidate>
+   <fieldset><legend>Tipo de movimiento</legend><div class="row" style="gap:20px"><div class="chk"><input type="radio" name="kind" id="k1" value="pago" checked><label for="k1">Pago del cliente</label></div><div class="chk"><input type="radio" name="kind" id="k2" value="provision"><label for="k2">Provisión de fondos</label></div></div></fieldset>
+   <div id="aplw"><label for="apl">Aplicar a</label><select id="apl">${env.map(k=>`<option value="${k.numero}">Cobro n.º ${pad(k.numero)} · ${clp(k.monto-pagadoDe(k))} pendiente</option>`).join('')}<option value="">Pago a cuenta (sin cobro asociado)</option></select></div>
+   <div class="g2"><div><label for="pm">Monto</label><input id="pm" inputmode="numeric" autocomplete="off"></div><div><label for="pf">Fecha</label><input id="pf" type="date" value="${HOY}" max="${HOY}"></div></div>
+   <div><label for="pr">Referencia</label><input id="pr" value="Transferencia"></div><div id="perr" class="notice err" role="alert" hidden></div>
+   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Registrar</button></div></form>`,m=>{
+    const kind=()=>$('input[name=kind]:checked',m).value;
+    const defMonto=()=>{if(kind()==='pago'){const k=env.find(x=>String(x.numero)===$('#apl',m).value);$('#pm',m).value=k?clp(k.monto-pagadoDe(k)):''}};
+    const toggle=()=>{$('#aplw',m).hidden=kind()!=='pago';$('#pr',m).value=kind()==='pago'?'Transferencia':'Transferencia · provisión de fondos';defMonto()};
+    $$('input[name=kind]',m).forEach(x=>x.addEventListener('change',toggle));$('#apl',m).addEventListener('change',defMonto);
+    $('#pm',m).addEventListener('blur',e=>{const v=parseClp(e.target.value);e.target.value=v?clp(v):''});toggle();
+    $('#fPago',m).addEventListener('submit',e=>{e.preventDefault();
+      const k=kind(),monto=parseClp($('#pm',m).value),f=$('#pf',m).value,ref=$('#pr',m).value.trim()||'Transferencia',cob=k==='pago'?env.find(x=>String(x.numero)===$('#apl',m).value):null;
+      const err=m=>{const n=$('#perr',$('#modal'));n.textContent=m;n.hidden=false};
+      if(!(monto>0))return err('Indica un monto mayor a cero.');
+      if(!f||f>HOY)return err('La fecha no puede estar vacía ni ser posterior a hoy.');
+      if(k==='pago'&&monto>Math.max(0,info(c).saldo))return err('El pago supera el saldo por cobrar ('+clp(Math.max(0,info(c).saldo))+'). Si es un anticipo, regístralo como provisión de fondos.');
+      registrarPago(c,k,monto,f,ref,cob);closeModal();
+      toast(k==='pago'?`Pago de ${clp(monto)} registrado. Saldo por cobrar: ${clp(Math.max(0,info(c).saldo))}.`:`Provisión de ${clp(monto)} registrada. Disponible: ${clp(info(c).prov)}.`);route();
+    });
+  });
+}
+function exportarCartola(c){
+  const i=info(c),L=i.L.filter(x=>!mFiltro||x.materiaId===mFiltro||(x.t==='a'&&!x.materiaId));
+  const rows=[['Fecha','Materia','Concepto','Proveedor / detalle','Documento','Cargo','Abono','Saldo','Respaldo']];
+  L.forEach(x=>{if(x.t==='g'){const g=x.g;rows.push([dmy(g.fecha),matNombre(c,g.materiaId),g.concepto,g.proveedor,docLabel(g),g.cobrable?g.monto:'','',g.cobrable?x.saldo:'',g.respaldo?'Sí':'Falta'])}
+   else{const a=x.a;rows.push([dmy(a.fecha),a.materiaId?matNombre(c,a.materiaId):'',{pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Aplicación de provisión'}[a.kind],a.detalle,'','',a.monto,x.saldo,''])}});
+  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`cartola_${c.id}_${HOY}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast('Cartola exportada (CSV, se abre en Excel).');
+}
+
+/* ================= Vista: Registro ================= */
+let draft=null,regTimer=null,regBandeja=null;
+function nuevoDraft(){return {clienteId:'',materiaId:'',tipo:null,proveedor:'',provAuto:false,docTipo:'Boleta',docNum:'',fecha:HOY,monto:0,pagador:'estudio',glosa:'',cobrable:true,urgente:false,archivo:null,leido:false,montoLeido:null,leyendo:false}}
+function viewRegistro(main,q){
+  clearTimeout(regTimer);draft=nuevoDraft();regBandeja=null;
+  const cq=q.get('cliente'),dq=q.get('doc');
+  if(cq&&cli(cq)){draft.clienteId=cq;const c=cli(cq);if(c.materias.length===1)draft.materiaId=c.materias[0].id}
+  let b=null;
+  if(dq){b=S.bandeja.find(x=>x.id===dq);if(b){regBandeja=b;const x=extOf(b);draft.archivo=x.archivo;if(x.monto){Object.assign(draft,{tipo:x.tipo,proveedor:x.proveedor,docTipo:x.docTipo,docNum:x.docNum,fecha:x.fecha,monto:x.monto,glosa:x.glosa,leido:true,montoLeido:x.monto});}
+    if(b.sel&&b.sel.clienteId){draft.clienteId=b.sel.clienteId;draft.materiaId=b.sel.materiaId}}}
+  main.innerHTML=`
+  <header><h1 style="font-size:26px">Registrar gasto</h1><div class="muted" style="margin-top:6px">Sube la boleta u orden de trabajo: el sistema lee proveedor, número, fecha y monto, y tú solo confirmas. ¿Llegan por correo o carpeta? Revisa la <a href="#/bandeja">Bandeja de rendiciones</a>.</div></header>
+  ${b?`<div class="notice info" role="status"><b>Documento de la bandeja:</b> ${b.origen==='correo'?'correo de '+esc(b.de||'')+(b.asunto?' · «'+esc(b.asunto)+'»':''):'carpeta '+esc(b.ruta||RUTA)} · recibido ${recibidoTxt(b.recibido)}. Al guardar, se marca como asignado. <a href="#/bandeja">Volver a la bandeja</a></div>`:''}
+  <div class="flex">
+   <form id="fReg" class="card form" style="flex:3 1 520px;min-width:0;padding:24px" novalidate>
+    <div class="drop" id="drop"><div><div class="b" id="dropT"></div><div class="sm" id="dropS"></div></div>
+     <div class="row" style="gap:8px"><button type="button" class="btn sm" data-act="sample">Usar documento de ejemplo</button><button type="button" class="btn sm" data-act="elegir" id="bElegir">Elegir archivo</button></div><input type="file" id="fileReg" accept=".pdf,image/*" hidden></div>
+    <div class="g2"><div><label for="cli">Cliente</label><select id="cli"></select></div><div><label for="mat">Materia / causa</label><select id="mat"></select></div></div>
+    <fieldset id="tipos"><legend>Tipo de gasto</legend><div class="chips">${TIPOS.map(t=>`<button type="button" class="chip" data-act="tipo" data-t="${esc(t[0])}" aria-pressed="false">${esc(t[0])}</button>`).join('')}</div></fieldset>
+    <div class="g2"><div><label for="prov">Proveedor</label><input id="prov" autocomplete="off"></div><div><label for="tdoc">Documento</label><select id="tdoc">${DOCTIPOS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+     <div><label for="num">N.º de documento</label><input id="num" autocomplete="off"></div><div><label for="fec">Fecha</label><input id="fec" type="date" max="${HOY}"></div>
+     <div><label for="monto">Monto</label><input id="monto" inputmode="numeric" autocomplete="off" placeholder="$0"></div><div><label for="pago">¿Quién pagó?</label><select id="pago"><option value="estudio">Fondos del estudio (por recuperar)</option><option value="provision">Provisión del cliente</option><option value="abogado">Abogado, con rendición interna</option></select></div></div>
+    <div><label for="glosa">Glosa que verá el cliente</label><input id="glosa" autocomplete="off"></div>
+    <div class="form" style="gap:10px"><div class="chk"><input id="refa" type="checkbox" checked><label for="refa">Cobrable al cliente (incluir en la próxima rendición)</label></div><div class="chk"><input id="urg" type="checkbox"><label for="urg">Cobrar de inmediato, sin esperar tope ni fecha</label></div></div>
+    <div id="errs" class="notice err" role="alert" hidden></div>
+    <div class="row" style="justify-content:flex-end"><a class="btn" href="${b?'#/bandeja':'#/panel'}">Cancelar</a><button type="submit" class="btn pri">Guardar gasto</button></div>
+   </form>
+   <aside id="aside" style="flex:2 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px" aria-label="Efecto y controles"></aside></div>`;
+  const form=$('#fReg');
+  const optsCli=()=>$('#cli').innerHTML='<option value="">Selecciona cliente…</option>'+S.clientes.map(k=>`<option value="${k.id}">${esc(k.nombre)}</option>`).join('');
+  const optsMat=()=>{const c=cli(draft.clienteId);$('#mat').innerHTML='<option value="">Selecciona materia…</option>'+(c?c.materias.map(m=>`<option value="${m.id}">${esc(m.nombre)}</option>`).join(''):'')};
+  const dropUI=()=>{const d=$('#drop');d.classList.toggle('ok',!!draft.archivo);
+    if(draft.leyendo){$('#dropT').textContent=draft.archivo;$('#dropS').textContent='Leyendo documento…'}
+    else if(draft.archivo){$('#dropT').textContent=draft.archivo;$('#dropS').textContent=draft.leido?'Datos leídos del documento · revisa antes de guardar':'Archivo adjunto como respaldo · completa los datos del gasto';$('#dropS').style.color='var(--pri)'}
+    else{$('#dropT').textContent='Arrastra aquí la boleta u orden de trabajo';$('#dropS').textContent='PDF o imagen. La lectura automática funciona con los documentos de ejemplo.';$('#dropS').style.color='var(--mut)'}
+    $('#bElegir').textContent=draft.archivo?'Cambiar archivo':'Elegir archivo'};
+  const sync=()=>{optsCli();$('#cli').value=draft.clienteId;optsMat();$('#mat').value=draft.materiaId;$('#prov').value=draft.proveedor;$('#tdoc').value=draft.docTipo;$('#num').value=draft.docNum;$('#fec').value=draft.fecha;$('#monto').value=draft.monto?clp(draft.monto):'';$('#pago').value=draft.pagador;$('#glosa').value=draft.glosa;$('#refa').checked=draft.cobrable;$('#urg').checked=draft.urgente;
+    $$('[data-act=tipo]',form).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===draft.tipo)));dropUI();refresh()};
+  const refresh=()=>{$('#urg').disabled=!draft.cobrable||draft.pagador==='provision';aside()};
+  function aside(){
+    const c=cli(draft.clienteId),m=draft.monto||0;let ef='';
+    if(!c)ef='<p class="sm muted">Selecciona un cliente para ver cómo cambia su cuenta.</p>';
+    else{
+      const i=info(c),prov=i.prov;let nuevoS=i.saldo,msg='',tone='';
+      const nResp=i.el.filter(g=>g.respaldo).length+(draft.archivo&&draft.cobrable&&draft.pagador!=='provision'?1:0);
+      if(!draft.cobrable)msg='Gasto no cobrable: queda como costo del estudio y no modifica el saldo del cliente.';
+      else if(draft.pagador==='provision'){msg=prov>=m?`Se descuenta de la provisión de fondos: disponible ${clp(prov)} → ${clp(prov-m)}. No aumenta el saldo por cobrar.`:`La provisión disponible (${clp(prov)}) no alcanza para este gasto.`;tone=prov>=m?'info':''}
+      else{
+        nuevoS=i.saldo+m;const r=c.regla;
+        if(draft.urgente)msg=`Cobro inmediato: se enviará hoy a las ${r.hora}, sin esperar tope ni fecha.`;
+        else if(r.porTope&&i.tope){
+          if(i.sobreTope)msg=`El cliente ya superó su tope. Este gasto se suma al cobro en cola para hoy a las ${r.hora}, con sus ${nResp} respaldos.`;
+          else if(nuevoS>i.tope)msg=draft.archivo?`Este gasto hace que el cliente supere su tope de ${clp(i.tope)}. Se enviará cobro hoy a las ${r.hora}, con sus ${nResp} respaldos.`:`El cliente superaría su tope de ${clp(i.tope)}, pero un gasto sin respaldo no se puede cobrar hasta adjuntarlo.`;
+          else{msg=`Dentro del tope: quedan ${clp(i.tope-nuevoS)} antes del cobro automático.`;tone='info'}
+        }else msg=`Regla del cliente: ${reglaLarga(c)}.`;
+        if(!tone&&m&&!draft.archivo&&r.excluirSinRespaldo&&!/sin respaldo/.test(msg))msg+=' Sin respaldo adjunto, quedará fuera del cobro.';
+      }
+      const pc=i.tope?Math.round(nuevoS/i.tope*100):0;
+      ef=`<div class="row" style="justify-content:space-between;padding:6px 0"><span class="muted">Saldo actual</span><b>${clp(Math.max(0,i.saldo))}</b></div>
+       <div class="row" style="justify-content:space-between;padding:6px 0"><span class="muted">Este gasto</span><b>${draft.cobrable&&draft.pagador!=='provision'?'+ '+clp(m):'$0'}</b></div>
+       <div class="row" style="justify-content:space-between;padding:10px 0 6px;border-top:1px solid var(--line);margin-top:6px"><b>Nuevo saldo</b><b style="font-size:16px;color:${i.tope&&nuevoS>i.tope?'var(--warn)':'inherit'}">${clp(Math.max(0,nuevoS))}</b></div>
+       ${i.tope?`<div class="bar" style="margin-top:10px"><div style="width:${Math.min(pc,100)}%;background:${pc>100?'#C2410C':'#0F5D5E'}"></div></div><div class="xs muted" style="margin-top:6px">${pc}% del tope de ${clp(i.tope)}</div>`:''}
+       <div class="notice ${tone}" style="margin-top:14px">${esc(msg)}</div>`;
+    }
+    const dup=esDuplicado(draft.proveedor,draft.docNum),ctl=[];
+    if(!draft.archivo)ctl.push(['warn','!','Sin respaldo adjunto: no se podrá cobrar hasta adjuntarlo']);
+    else if(draft.leido)ctl.push(draft.montoLeido===draft.monto?['ok','✓','El monto coincide con el documento']:['warn','!','El monto fue modificado respecto del documento leído']);
+    else ctl.push(['mut','•','Documento adjunto: revisa que los datos ingresados coincidan']);
+    if(dup)ctl.push(['err','✗',`Documento ya registrado (${docLabel(dup)}, ${dmy(dup.fecha)}): no se puede duplicar`]);
+    else if(norm(draft.docNum))ctl.push(['ok','✓','Documento no registrado antes (sin duplicados)']);
+    else ctl.push(['mut','•','Ingresa el n.º de documento para verificar duplicados']);
+    ctl.push(draft.clienteId&&draft.materiaId?['ok','✓','Materia vigente y asignada al cliente']:['mut','•','Selecciona cliente y materia']);
+    ctl.push(draft.monto>UMBRAL?['warn','!',`Gasto mayor a ${clp(UMBRAL)}: pasa a visación del abogado responsable`]:['ok','✓',`Monto bajo el umbral de visación (${clp(UMBRAL)})`]);
+    $('#aside').innerHTML=`<section class="card pad"><h2 style="font-size:16px;margin-bottom:14px">Efecto en la cuenta del cliente</h2>${ef}</section><section class="card pad"><h2 style="font-size:16px;margin-bottom:12px">Controles automáticos</h2>${ctl.map(([k,i,t])=>`<div class="ctl ${k}"><span aria-hidden="true">${i}</span> ${esc(t)}</div>`).join('')}</section>`;
+  }
+  function aplicarDoc(ext,sug){
+    clearTimeout(regTimer);Object.assign(draft,{archivo:ext.archivo,leyendo:true,leido:false});dropUI();
+    regTimer=setTimeout(()=>{Object.assign(draft,{leyendo:false,leido:true,tipo:ext.tipo,proveedor:ext.proveedor,provAuto:false,docTipo:ext.docTipo,docNum:ext.docNum,fecha:ext.fecha,monto:ext.monto,montoLeido:ext.monto,glosa:ext.glosa});
+      if(sug){draft.clienteId=sug.clienteId;draft.materiaId=sug.materiaId}sync();toast('Documento leído: revisa los datos y guarda.')},900);
+  }
+  form.addEventListener('click',e=>{
+    const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+    if(a==='sample'){const k=SAMPLE_KEYS[S.ui.sample%SAMPLE_KEYS.length];S.ui.sample++;save();aplicarDoc(DOCS[k],DOCS[k].sug)}
+    else if(a==='elegir')$('#fileReg').click();
+    else if(a==='tipo'){draft.tipo=t.dataset.t;const d=TIPOS.find(x=>x[0]===draft.tipo);if(!draft.proveedor||draft.provAuto){draft.proveedor=d[1];draft.provAuto=!!d[1];$('#prov').value=draft.proveedor}
+      draft.docTipo=d[2];$('#tdoc').value=d[2];$$('[data-act=tipo]',form).forEach(x=>x.setAttribute('aria-pressed',String(x===t)));refresh()}
+  });
+  $('#fileReg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;clearTimeout(regTimer);Object.assign(draft,{archivo:f.name,leido:false,leyendo:false});dropUI();refresh();toast('Archivo adjunto como respaldo. Completa los datos del gasto.')});
+  const dz=$('#drop');
+  ['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;Object.assign(draft,{archivo:f.name,leido:false,leyendo:false});dropUI();refresh();toast('Archivo adjunto como respaldo. Completa los datos del gasto.')});
+  $('#cli').addEventListener('change',e=>{draft.clienteId=e.target.value;const c=cli(draft.clienteId);draft.materiaId=c&&c.materias.length===1?c.materias[0].id:'';optsMat();$('#mat').value=draft.materiaId;refresh()});
+  $('#mat').addEventListener('change',e=>{draft.materiaId=e.target.value;refresh()});
+  $('#prov').addEventListener('input',e=>{draft.proveedor=e.target.value;draft.provAuto=false;refresh()});
+  $('#tdoc').addEventListener('change',e=>{draft.docTipo=e.target.value;refresh()});
+  $('#num').addEventListener('input',e=>{draft.docNum=e.target.value;refresh()});
+  $('#fec').addEventListener('change',e=>{draft.fecha=e.target.value;refresh()});
+  $('#monto').addEventListener('input',e=>{draft.monto=parseClp(e.target.value);refresh()});
+  $('#monto').addEventListener('blur',e=>{e.target.value=draft.monto?clp(draft.monto):''});
+  $('#pago').addEventListener('change',e=>{draft.pagador=e.target.value;refresh()});
+  $('#glosa').addEventListener('input',e=>{draft.glosa=e.target.value;refresh()});
+  $('#refa').addEventListener('change',e=>{draft.cobrable=e.target.checked;refresh()});
+  $('#urg').addEventListener('change',e=>{draft.urgente=e.target.checked;refresh()});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const box=$('#errs');
+    if(draft.leyendo){toast('Espera a que termine la lectura del documento.');return}
+    const r=registrarGasto(draft);
+    if(r.errs){box.hidden=false;box.innerHTML='Revisa antes de guardar:<ul class="err-list">'+r.errs.map(x=>`<li>${esc(x[1])}</li>`).join('')+'</ul>';const f=r.errs[0][0]==='tipos'?$('#tipos .chip'):$('#'+r.errs[0][0]);if(f)f.focus();return}
+    if(regBandeja){regBandeja.estado='asignado';regBandeja.res={tipo:'gasto',clienteId:r.c.id,gastoId:r.g.id};save()}
+    toast(`Gasto registrado en ${r.c.nombre}. Nuevo saldo: ${clp(Math.max(0,info(r.c).saldo))}.`);
+    location.hash='#/cliente/'+r.c.id+'?nuevo='+r.g.id;
+  });
+  sync();
+}
+
+/* ================= Vista: Cobro ================= */
+let curCobro=null;
+function mailHtml(c,i){
+  const r=c.regla,num=nextNumero(),items=i.el.slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.creado-b.creado);
+  const f0=items[0].fecha,f1=items[items.length-1].fecha,nR=items.filter(g=>g.respaldo).length;
+  return `<div style="background:#F9FAFB;border-bottom:1px solid var(--line);padding:16px 22px;font-size:13px;color:#374151;display:flex;flex-direction:column;gap:4px">
+    <div><strong>Asunto:</strong> Rendición de gastos n.º ${pad(num)} · ${esc(c.nombre)} · ${clp(i.neto)}</div>
+    <div><strong>Para:</strong> ${esc(r.para||'—')} · <strong>CC:</strong> ${esc(r.cc||'—')}</div></div>
+   <div style="padding:22px;font-size:14px;line-height:1.6;color:#1F2937">
+    <p style="margin:0 0 12px">Estimado/a ${esc(c.contacto)}:</p>
+    <p style="margin:0 0 16px">Adjuntamos la rendición de los gastos incurridos por cuenta de ${esc(c.nombre)} entre el ${d2(f0)} y el ${dmy(f1)}, con el respaldo de cada uno. Agradeceremos su reembolso dentro de los próximos 10 días.</p>
+    <div class="scroll"><table class="mail"><thead><tr><th>Fecha</th><th>Materia · concepto</th><th>Documento</th><th class="num">Monto</th></tr></thead><tbody>
+     ${items.map(g=>`<tr><td>${d2(g.fecha)}</td><td>${esc(matCorto(c,g.materiaId))} · ${esc(g.concepto)}</td><td>${esc(docLabel(g))}</td><td class="num">${clp(g.monto)}</td></tr>`).join('')}
+     ${i.provApl?`<tr><td></td><td>Menos: provisión de fondos aplicada</td><td></td><td class="num">− ${clp(i.provApl)}</td></tr>`:''}
+     <tr><td></td><td style="font-weight:700">Total a reembolsar</td><td></td><td class="num" style="font-weight:700">${clp(i.neto)}</td></tr></tbody></table></div>
+    <p style="margin:16px 0 8px">Puede pagar por transferencia a Banco Ejemplo, cuenta corriente N.º 0000-0000-00, a nombre de ${esc(ESTUDIO)}, o con el enlace:</p>
+    <a href="#" data-act="pay-demo" style="display:inline-block;background:#0F5D5E;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pagar ${clp(i.neto)}</a>
+    <p style="margin:16px 0 0">Saludos cordiales,<br>${esc(ESTUDIO)} · Administración y cobranzas</p></div>
+   <div style="border-top:1px solid var(--line);padding:16px 22px;display:flex;flex-wrap:wrap;gap:8px"><span class="att">Rendición_${pad(num)}_detalle.pdf</span><span class="att">Respaldos_${pad(num)}.pdf · ${nR} documentos</span><span class="att">Cartola_cuenta_corriente.xlsx</span></div>
+   ${r.recordatorio!==RECORD[2]?`<div class="xs muted" style="padding:0 22px 16px">Si no hay pago: recordatorio automático ${r.recordatorio.toLowerCase()}.</div>`:''}`;
+}
+function viewCobro(main,id){
+  const c=cli(id);if(!c){location.hash='#/cobro/'+S.ui.last;return}
+  S.ui.last=c.id;save();setNav('cobro');curCobro=c.id;const r=c.regla;
+  main.innerHTML=`
+  <header class="head"><div><h1>Cobro automático de gastos</h1><div class="sub">Regla del cliente y vista previa del correo que se enviará</div></div>
+   <div class="row" style="gap:8px"><label for="selCli" class="xs" style="margin:0">Cliente</label><select id="selCli" style="width:auto;min-width:220px;padding:8px 10px">${S.clientes.map(k=>`<option value="${k.id}" ${k.id===c.id?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select><span id="acc" class="row"></span></div></header>
+  <div id="estLinea"></div>
+  <div class="flex">
+   <form id="fRegla" class="card form" style="flex:2 1 360px;min-width:0;padding:22px" novalidate onsubmit="return false">
+    <h2 style="font-size:16px">Regla de cobro</h2>
+    <fieldset><legend>Enviar cobro cuando</legend><div class="form" style="gap:10px">
+     <div class="chk"><input id="r1" type="checkbox"><label for="r1">El saldo supere el tope</label></div><div class="chk"><input id="r2" type="checkbox"><label for="r2">Se cumpla la periodicidad, si hay saldo</label></div><div class="chk"><input id="r3" type="checkbox"><label for="r3">Se cierre una materia</label></div></div></fieldset>
+    <div class="g2" style="gap:14px"><div><label for="tope">Tope</label><input id="tope" inputmode="numeric"></div><div><label for="per">Periodicidad</label><select id="per">${PERIODOS.map(p=>`<option>${p}</option>`).join('')}</select></div>
+     <div><label for="hora">Hora de envío</label><input id="hora" type="time"></div><div><label for="min">Monto mínimo a cobrar</label><input id="min" inputmode="numeric"></div></div>
+    <div><label for="para">Para</label><input id="para" type="email" autocomplete="off"></div><div><label for="cc">Copia</label><input id="cc" autocomplete="off"></div>
+    <fieldset><legend>Antes de enviar</legend><div class="form" style="gap:10px">
+     <div class="chk"><input id="a1" type="checkbox"><label for="a1">Visación del abogado responsable</label></div><div class="chk"><input id="a2" type="checkbox"><label for="a2">Excluir gastos sin respaldo</label></div><div class="chk"><input id="a3" type="checkbox"><label for="a3">Descontar primero la provisión de fondos</label></div></div></fieldset>
+    <div><label for="rec">Recordatorio si no paga</label><select id="rec">${RECORD.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    <p class="xs muted">Los cambios se guardan al instante y la vista previa se actualiza.</p></form>
+   <section id="prev" class="card" style="flex:3 1 520px;min-width:0;overflow:hidden" aria-label="Vista previa del correo"></section></div>`;
+  const map={r1:'porTope',r2:'periodico',r3:'cierre',a1:'visacion',a2:'excluirSinRespaldo',a3:'descontarProvision'};
+  Object.entries(map).forEach(([k,f])=>{const el=$('#'+k);el.checked=!!r[f];el.addEventListener('change',()=>{r[f]=el.checked;save();refresh()})});
+  $('#tope').value=r.tope?clp(r.tope):'';$('#per').value=r.periodicidad;$('#hora').value=r.hora;$('#min').value=clp(r.minimo);$('#para').value=r.para;$('#cc').value=r.cc;$('#rec').value=r.recordatorio;
+  $('#tope').addEventListener('change',e=>{r.tope=parseClp(e.target.value);e.target.value=r.tope?clp(r.tope):'';save();refresh()});
+  $('#min').addEventListener('change',e=>{r.minimo=parseClp(e.target.value);e.target.value=clp(r.minimo);save();refresh()});
+  $('#per').addEventListener('change',e=>{r.periodicidad=e.target.value;save();refresh()});
+  $('#hora').addEventListener('change',e=>{r.hora=e.target.value||'18:00';save();refresh()});
+  $('#para').addEventListener('input',e=>{r.para=e.target.value.trim();save();refresh()});
+  $('#cc').addEventListener('input',e=>{r.cc=e.target.value;save();refresh()});
+  $('#rec').addEventListener('change',e=>{r.recordatorio=e.target.value;save();refresh()});
+  $('#selCli').addEventListener('change',e=>{location.hash='#/cobro/'+e.target.value});
+  function refresh(){
+    const i=info(c),validoPara=/\S+@\S+\.\S+/.test(r.para.split(/[;,]/)[0]||'');
+    $('#acc').innerHTML=i.posp?`<button type="button" class="btn" data-act="quitar-posp">Quitar posposición</button>`:`<button type="button" class="btn" data-act="posponer" ${i.el.length?'':'disabled'}>Posponer 7 días</button>`;
+    $('#acc').innerHTML+=`<button type="button" class="btn pri" data-act="enviar" ${i.el.length&&validoPara?'':'disabled'}>${r.visacion?'Aprobar y enviar ahora':'Enviar ahora'}</button>`;
+    $('#estLinea').innerHTML=`<div class="row" style="gap:10px"><span class="sm muted">Estado de ${esc(c.nombre)}:</span>${pill(i.est.tone,i.est.label)}${i.envio?`<span class="sm muted">Próximo envío: ${cuando(c,i.envio)}</span>`:''}</div>`;
+    const av=[];
+    if(i.posp)av.push(['info',`Cobro pospuesto hasta el ${dmy(i.posp)}. Puedes enviarlo igualmente ahora.`]);
+    if(!validoPara)av.push(['err','Falta un correo válido en «Para»: sin destinatario no se puede enviar.']);
+    if(i.exc.length)av.push(['',`${i.exc.length} gasto(s) sin respaldo quedan fuera de este cobro (${clp(sum(i.exc,g=>g.monto))}): ${i.exc.map(g=>esc(g.concepto)).join(', ')}. Adjunta el respaldo en la <a href="#/cliente/${c.id}">cuenta del cliente</a> o desde la <a href="#/bandeja">bandeja</a>.`]);
+    const big=i.el.filter(g=>g.monto>UMBRAL);
+    if(r.visacion&&big.length)av.push(['',`${big.length} gasto(s) mayores a ${clp(UMBRAL)} requieren visación del abogado responsable (${esc(c.abogado)}): al aprobar, quedan visados.`]);
+    if(i.el.length&&i.neto<r.minimo&&r.periodico)av.push(['',`El monto a cobrar (${clp(i.neto)}) está bajo el mínimo de ${clp(r.minimo)}: el envío periódico automático no se dispararía, pero puedes enviarlo manualmente.`]);
+    if(i.provApl)av.push(['info',`Se descuentan ${clp(i.provApl)} de la provisión de fondos del cliente.`]);
+    const avH=av.map(([k,t])=>`<div class="notice ${k}" style="margin:14px 22px 0">${t}</div>`).join('');
+    $('#prev').innerHTML=i.el.length?avH+mailHtml(c,i):`${avH}<div style="padding:40px 22px;text-align:center"><div class="b" style="font-size:16px">No hay gastos por cobrar para este cliente</div><p class="muted sm" style="margin-top:6px">${i.propios[0]?`Último cobro: n.º ${pad(i.propios[0].numero)} del ${d2(i.propios[0].fecha)}.`:'Todavía no hay gastos registrados.'}</p><div class="row" style="justify-content:center;margin-top:14px"><a class="btn pri" href="#/cliente/${c.id}">Ver cuenta corriente</a><a class="btn" href="#/registro?cliente=${c.id}">+ Registrar gasto</a></div></div>`;
+  }
+  refresh();
+}
+
+/* ================= Router y eventos globales ================= */
+function route(){
+  closeModal();
+  const h=location.hash.slice(1)||'/panel',[path,qs]=h.split('?'),seg=path.split('/').filter(Boolean),q=new URLSearchParams(qs||''),name=seg[0]||'panel',main=$('#main');
+  clearTimeout(regTimer);
+  setNav(name);
+  const T={panel:'Panel general',bandeja:'Bandeja de rendiciones',cliente:'Cuenta corriente',registro:'Registrar gasto',cobro:'Cobro automático'};
+  if(name==='panel')viewPanel(main);
+  else if(name==='bandeja')viewBandeja(main);
+  else if(name==='cliente')viewCliente(main,seg[1]||S.ui.last,q);
+  else if(name==='registro')viewRegistro(main,q);
+  else if(name==='cobro')viewCobro(main,seg[1]||S.ui.last);
+  else{location.hash='#/panel';return}
+  document.title=(T[name]||'Demo')+' · '+(EMPRESA||'Gastos y rendiciones');
+}
+const prevHash={v:null};
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.closest('#fReg'))return;
+  const a=t.dataset.act;
+  if(a==='tour-off'){S.ui.tour=false;save();route()}
+  else if(a==='reset')openModal('Reiniciar demo','<p>Se borran los cambios hechos en esta demo (gastos, cobros, pagos y bandeja) y se vuelve a los datos de ejemplo iniciales.</p><div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-act="reset-ok">Reiniciar</button></div>');
+  else if(a==='reset-ok'){S=seed();save();closeModal();bTab='nuevo';pFiltro='todos';pQuery='';mFiltro='';toast('Demo reiniciada.');if(location.hash!=='#/panel')location.hash='#/panel';else route()}
+  else if(a==='pay-demo'){e.preventDefault();toast('Enlace de pago de ejemplo: en la versión final lleva a la pasarela de pago del estudio.')}
+  else if(a==='ver-resp'){const g=S.gastos.find(x=>x.id===t.dataset.id);if(g)openDoc(g)}
+  else if(a==='adjuntar'){pendAdj=t.dataset.id;$('#fileAdj').click()}
+  else if(a==='modal-pago')modalPago(cli(S.ui.last));
+  else if(a==='export')exportarCartola(cli(S.ui.last));
+  else if(a==='pagar-cobro'){const c=cli(S.ui.last),k=S.cobros.find(x=>x.numero===+t.dataset.n);if(k){const pend=k.monto-pagadoDe(k);registrarPago(c,'pago',pend,HOY,'Transferencia · cobro n.º '+pad(k.numero),k);toast(`Cobro n.º ${pad(k.numero)} marcado como pagado (${clp(pend)}).`);route()}}
+  else if(a==='posponer'){const c=cli(curCobro);c.pospuestoHasta=addDays(HOY,7);save();toast('Cobro pospuesto hasta el '+dmy(c.pospuestoHasta)+'.');route()}
+  else if(a==='quitar-posp'){const c=cli(curCobro);c.pospuestoHasta=null;save();toast('Posposición quitada.');route()}
+  else if(a==='enviar'){const c=cli(curCobro),k=enviarCobro(c);if(k){toast(`Cobro n.º ${pad(k.numero)} enviado a ${c.regla.para} por ${clp(k.monto)}${k.monto?'. Queda esperando el pago.':' (cubierto con provisión).'}`);location.hash='#/cliente/'+c.id}}
+  else if(a==='sync')sincronizar(t);
+  else if(a==='import')$('#fileImp').click();
+  else if(/^b-/.test(a))bandejaAccion(a,t.dataset.id);
+});
+S=load();
+$('#estudio').textContent=ESTUDIO;
+if(LOGO){const im=$('#logo');im.src=LOGO;im.alt=EMPRESA;im.hidden=false}
+if(EMPRESA){const em=$('#empresa');em.textContent='Presentado por '+EMPRESA;em.hidden=false;document.title='Gastos y rendiciones · '+EMPRESA}
+route();
+})();
+</script>
+</body>
+</html>
