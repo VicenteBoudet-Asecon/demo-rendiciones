@@ -10,7 +10,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gastos y rendiciones · Demo">
 <meta property="og:description" content="Demostración interactiva: rendiciones desde correo y carpeta, cuenta corriente por cliente y cobro automático.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F5D5E'/%3E%3Cpath d='M9 22V10h6a4 4 0 010 8h-3m3 0l4 4' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta property="og:image" content="https://demo.afybs.com/logo.png">
+<meta property="og:url" content="https://demo.afybs.com/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--ink:#111827;--mut:#4B5563;--line:#E5E7EB;--line2:#F0F1F3;--bg:#F4F5F7;--nav:#0F1B2D;--navact:#1E2D44;--pri:#0F5D5E;--pri2:#0A4243;--priBg:#F3FAFA;--priBd:#9CC5C5;--warn:#9A3412;--warn2:#C2410C;--warnbg:#FFF7ED;--warnbd:#FED7AA;--ok:#166534;--okbg:#DCFCE7;--blue:#1E40AF;--bluebg:#DBEAFE;--err:#B91C1C;--errbg:#FEF2F2}
@@ -34,7 +37,7 @@ h1,h2,h3,p{margin:0}
 .side-foot{margin-top:auto;padding-top:24px;font-size:12px;color:#94A3B8;display:flex;flex-direction:column;gap:8px}
 .side-foot button{font:inherit;font-size:12px;color:#CBD5E1;background:none;border:1px solid #334155;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}
 .side-foot button:hover{background:#16243a}
-.logo{display:block;max-width:150px;max-height:44px;object-fit:contain;background:#fff;border-radius:8px;padding:6px 10px;align-self:flex-start}
+.logo{display:block;width:104px;height:auto;max-width:100%;background:#fff;border-radius:10px;padding:8px;align-self:flex-start;margin-bottom:14px}
 main{flex:999 1 560px;min-width:0;padding:32px 36px;display:flex;flex-direction:column;gap:22px;outline:none}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 .head h1{font-size:26px;font-weight:700;margin-top:2px}
@@ -120,18 +123,18 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:13px;font-weight:600;color
 .paper{border:1px solid var(--line);border-radius:6px;padding:22px;background:#FFFEFA;box-shadow:inset 0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.08)}
 .paper .ph{font-weight:700;font-size:15px}.paper .pt{font-size:12px;letter-spacing:.08em;color:var(--mut);margin:2px 0 14px}.paper .pm{font-size:22px;font-weight:700;margin-top:14px}
 .err-list{margin:0;padding-left:18px}
-@media(max-width:820px){.side{max-width:none;flex-basis:100%;padding:14px 16px}.navlinks{flex-direction:row;flex-wrap:wrap}.brand-sub{margin-bottom:8px}.side-foot{flex-direction:row;padding-top:10px;align-items:center;flex-wrap:wrap}main{padding:20px 16px}.doc{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:820px){.side{max-width:none;flex-basis:100%;padding:14px 16px}.navlinks{flex-direction:row;flex-wrap:wrap}.brand-sub{margin-bottom:8px}.side-foot{flex-direction:row;padding-top:10px;align-items:center;flex-wrap:wrap}main{padding:20px 16px}.doc{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.logo{width:52px;padding:4px;border-radius:8px;margin-bottom:8px}}
 </style>
 </head>
 <body>
 <noscript>Esta demo necesita JavaScript activado.</noscript>
 <div class="shell">
   <nav class="side" aria-label="Menú principal">
+    <img id="logo" class="logo" alt="" hidden>
     <div class="brand">Gastos &amp; Rendiciones</div>
     <div class="brand-sub" id="estudio"></div>
     <div class="navlinks" id="navlinks"></div>
     <div class="side-foot">
-      <img id="logo" class="logo" alt="" hidden>
       <div id="empresa" hidden></div>
       <div>Versión de demostración · datos ficticios</div>
       <button type="button" data-act="reset">Reiniciar demo</button>
@@ -167,7 +170,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||n
 const ESTUDIO=(()=>{let n='Estudio Jurídico Demo';try{const p=new URLSearchParams(location.search).get('estudio');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':estudio',n)}else{const s=store.get(KEY+':estudio');if(s)n=s}}catch(e){}return n})();
 
 const EMPRESA=(()=>{let n='AFY';try{const p=new URLSearchParams(location.search).get('empresa');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':empresa',n)}else{n=store.get(KEY+':empresa')||'AFY'}}catch(e){}return n})();
-const LOGO='';
+const LOGO='logo.png';
 
 /* ================= Datos de ejemplo ================= */
 const DOCS={
