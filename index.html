@@ -31,8 +31,6 @@ h1,h2,h3,p{margin:0}
 .nl{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#CBD5E1;text-decoration:none;padding:11px 12px;border-radius:8px;font-size:14px}
 .nl:hover{background:#16243a;color:#fff}
 .nl.on{background:var(--navact);color:#fff;font-weight:600}
-.nl.soon,.nl.soon:hover{color:#94A3B8;cursor:default;background:none}
-.nl em{font-style:normal;font-size:11px;border:1px solid #334155;border-radius:999px;padding:1px 8px}
 .badge{background:var(--warn2);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;min-width:22px;text-align:center}
 .side-foot{margin-top:auto;padding-top:24px;font-size:12px;color:#94A3B8;display:flex;flex-direction:column;gap:8px}
 .side-foot button{font:inherit;font-size:12px;color:#CBD5E1;background:none;border:1px solid #334155;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}
@@ -123,6 +121,16 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:13px;font-weight:600;color
 .paper{border:1px solid var(--line);border-radius:6px;padding:22px;background:#FFFEFA;box-shadow:inset 0 0 0 4px #fff,0 1px 4px rgba(0,0,0,.08)}
 .paper .ph{font-weight:700;font-size:15px}.paper .pt{font-size:12px;letter-spacing:.08em;color:var(--mut);margin:2px 0 14px}.paper .pm{font-size:22px;font-weight:700;margin-top:14px}
 .err-list{margin:0;padding-left:18px}
+.rb{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.rbs>.rb:first-child{border-top:0}
+.rb .tr>div{height:10px;background:var(--pri);border-radius:0 4px 4px 0;min-width:2px}
+.rb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sgb{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.sgb>span{display:block;height:8px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;margin-top:12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0;background:#FAFAFB}
+@media(max-width:560px){.rb{grid-template-columns:minmax(0,1fr) auto}.rb .tr{grid-column:1/-1;order:3}}
 @media(max-width:820px){.side{max-width:none;flex-basis:100%;padding:14px 16px}.navlinks{flex-direction:row;flex-wrap:wrap}.brand-sub{margin-bottom:8px}.side-foot{flex-direction:row;padding-top:10px;align-items:center;flex-wrap:wrap}main{padding:20px 16px}.doc{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.logo{width:52px;padding:4px;border-radius:8px;margin-bottom:8px}}
 </style>
 </head>
@@ -147,7 +155,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:13px;font-weight:600;color
 (function(){
 'use strict';
 /* ================= Utilidades ================= */
-const HOY='2026-11-27', UMBRAL=150000, KEY='rendiciones-demo-v3';
+const HOY='2026-11-27', UMBRAL=150000, PROV_MIN=150000, KEY='rendiciones-demo-v4', KEYP='rendiciones-demo';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const $=(s,r=document)=>r.querySelector(s);
@@ -167,9 +175,9 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function lastBiz(y,m){let d=new Date(Date.UTC(y,m+1,0,12));while(d.getUTCDay()===0||d.getUTCDay()===6)d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 const mem={};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
-const ESTUDIO=(()=>{let n='Estudio Jurídico Demo';try{const p=new URLSearchParams(location.search).get('estudio');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':estudio',n)}else{const s=store.get(KEY+':estudio');if(s)n=s}}catch(e){}return n})();
+const ESTUDIO=(()=>{let n='Estudio Jurídico Demo';try{const p=new URLSearchParams(location.search).get('estudio');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEYP+':estudio',n)}else{const s=store.get(KEYP+':estudio');if(s)n=s}}catch(e){}return n})();
 
-const EMPRESA=(()=>{let n='AFY';try{const p=new URLSearchParams(location.search).get('empresa');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEY+':empresa',n)}else{n=store.get(KEY+':empresa')||'AFY'}}catch(e){}return n})();
+const EMPRESA=(()=>{let n='AFY';try{const p=new URLSearchParams(location.search).get('empresa');if(p&&p.trim()){n=p.trim().slice(0,60);store.set(KEYP+':empresa',n)}else{n=store.get(KEYP+':empresa')||'AFY'}}catch(e){}return n})();
 const LOGO='logo.png';
 
 /* ================= Datos de ejemplo ================= */
@@ -197,7 +205,7 @@ const PERIODOS=['Cada 30 días','Quincenal','Mensual, último día hábil'];
 const RECORD=['A los 7 y 15 días','Solo a los 10 días','Sin recordatorio'];
 
 function seed(){
-  const s={clientes:[],gastos:[],abonos:[],cobros:[],bandeja:[],seq:0,ui:{tour:true,pool:0,sample:0,last:'robles',sync:null}};
+  const s={clientes:[],gastos:[],abonos:[],cobros:[],bandeja:[],solicitudes:[],seq:0,ui:{tour:true,pool:0,sample:0,last:'robles',sync:null}};
   const nx=()=>++s.seq;
   const R=o=>Object.assign({porTope:true,periodico:false,cierre:false,tope:500000,periodicidad:'Cada 30 días',hora:'18:00',minimo:30000,para:'',cc:'',visacion:true,excluirSinRespaldo:true,descontarProvision:true,recordatorio:RECORD[0]},o);
   const C=o=>{s.clientes.push(Object.assign({pospuestoHasta:null,apertura:null},o));return o.id};
@@ -278,6 +286,18 @@ function seed(){
   G('riquelme','rp','2026-11-14',CB,'Inscripción de adjudicación',CBR,'Carátula','2.102.011',100000,{pagador:'provision',cobroId:'PROV'});
   A('riquelme','2026-11-14','aplicacion',100000,'Pagado con provisión de fondos');
 
+  C({id:'pehuen',nombre:'Inversiones Pehuén Ltda.',rut:'77.567.890-1',abogado:'Rodrigo Salas',contacto:'Carolina Vidal',email:'cvidal@pehuen.example',materiasDesc:'constitución de sociedad',
+    materias:[{id:'cs',nombre:'Constitución de sociedad',corto:'Constitución'}],
+    regla:R({porTope:false,tope:0,para:'cvidal@pehuen.example',cc:'rodrigo.salas@estudio.example; cobranzas@estudio.example'})});
+  A('pehuen','2026-10-26','provision',400000,'Transferencia · provisión de fondos');
+  G('pehuen','cs','2026-10-28','Notaría','Escritura de constitución de sociedad',NOT,'Boleta','47.990',210000,{pagador:'provision',cobroId:'PROV'});
+  A('pehuen','2026-10-28','aplicacion',210000,'Pagado con provisión de fondos');
+  G('pehuen','cs','2026-11-10','Diario Oficial','Publicación de extracto de constitución','Diario Oficial','Factura','4.075',95000,{pagador:'provision',cobroId:'PROV'});
+  A('pehuen','2026-11-10','aplicacion',95000,'Pagado con provisión de fondos');
+  G('pehuen','cs','2026-11-17',CC,'Inscripción de extracto',CCO,'Boleta','77.060',78000,{pagador:'provision',cobroId:'PROV'});
+  A('pehuen','2026-11-17','aplicacion',78000,'Pagado con provisión de fondos');
+  s.solicitudes.push({id:'sp1',clienteId:'vertice',fecha:'2026-11-25',monto:600000,estado:'pendiente'});
+
   const orden=(a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;
   s.gastos.sort(orden).forEach((g,i)=>g.creado=i+1);
   s.abonos.sort(orden).forEach((a,i)=>a.creado=i+1);
@@ -292,7 +312,7 @@ function seed(){
   return s;
 }
 let S;
-function load(){try{const raw=store.get(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.clientes&&o.bandeja)return o}}catch(e){}return seed()}
+function load(){try{const raw=store.get(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.clientes&&o.bandeja){o.solicitudes=o.solicitudes||[];return o}}}catch(e){}return seed()}
 function save(){store.set(KEY,JSON.stringify(S))}
 
 /* ================= Dominio ================= */
@@ -310,6 +330,16 @@ function ledger(c){
   return rows;
 }
 const provision=c=>sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='provision'),a=>a.monto)-sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='aplicacion'),a=>a.monto);
+const diasEntre=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const hace=n=>n<=0?'hoy':n===1?'ayer':'hace '+n+' días';
+function provInfo(c){
+  const rec=sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='provision'),a=>a.monto),apl=sum(S.abonos.filter(a=>a.clienteId===c.id&&a.kind==='aplicacion'),a=>a.monto),disp=rec-apl;
+  const g30=sum(S.gastos.filter(g=>g.clienteId===c.id&&g.fecha>addDays(HOY,-30)),g=>g.monto);
+  const objetivo=Math.max(100000,Math.ceil(g30/50000)*50000);
+  const sug=Math.max(100000,Math.ceil(Math.max(0,objetivo-Math.max(0,disp))/50000)*50000);
+  const sol=S.solicitudes.filter(s=>s.clienteId===c.id&&s.estado==='pendiente');
+  return {rec,apl,disp,g30,sug,sol,k:rec===0?'sin':disp<PROV_MIN?'reponer':'ok'};
+}
 function proximaFecha(per,base){
   if(per==='Quincenal')return addDays(base,15);
   if(per==='Cada 30 días')return addDays(base,30);
@@ -425,9 +455,9 @@ document.addEventListener('keydown',e=>{
 });
 function setNav(name){
   const nuevos=S.bandeja.filter(b=>b.estado==='nuevo').length;
-  const L=[['panel','#/panel','Panel general'],['bandeja','#/bandeja','Bandeja de rendiciones',nuevos],['cliente','#/cliente/'+S.ui.last,'Cuentas corrientes'],['registro','#/registro','Registrar gasto'],['cobro','#/cobro/'+S.ui.last,'Cobros automáticos']];
-  $('#navlinks').innerHTML=L.map(([k,h,t,n])=>`<a class="nl ${k===name?'on':''}" href="${h}" ${k===name?'aria-current="page"':''}><span>${t}</span>${n?`<span class="badge" aria-label="${n} por asignar">${n}</span>`:''}</a>`).join('')+
-   `<span class="nl soon" aria-disabled="true"><span>Provisiones de fondos</span><em>Próximamente</em></span><span class="nl soon" aria-disabled="true"><span>Reportes</span><em>Próximamente</em></span>`;
+  const rep=S.clientes.filter(c=>{const p=provInfo(c);return p.k==='reponer'&&!p.sol.length}).length;
+  const L=[['panel','#/panel','Panel general'],['bandeja','#/bandeja','Bandeja de rendiciones',nuevos,'por asignar'],['cliente','#/cliente/'+S.ui.last,'Cuentas corrientes'],['registro','#/registro','Registrar gasto'],['cobro','#/cobro/'+S.ui.last,'Cobros automáticos'],['provisiones','#/provisiones','Provisiones de fondos',rep,'por reponer'],['reportes','#/reportes','Reportes']];
+  $('#navlinks').innerHTML=L.map(([k,h,t,n,lab])=>`<a class="nl ${k===name?'on':''}" href="${h}" ${k===name?'aria-current="page"':''}><span>${t}</span>${n?`<span class="badge" aria-label="${n} ${lab}">${n}</span>`:''}</a>`).join('');
 }
 function openDoc(g){
   const c=cli(g.clienteId);
@@ -455,13 +485,13 @@ function viewPanel(main){
   main.innerHTML=`
   <header class="head"><div><div class="date">${cap(DIAS[f.getUTCDay()])} ${f.getUTCDate()} de ${MESES[f.getUTCMonth()]} de ${f.getUTCFullYear()}</div><h1>Gastos por rendir y cobrar</h1></div>
    <div class="row"><a class="btn pri" href="#/bandeja">Revisar bandeja${nuevos?' ('+nuevos+')':''}</a><a class="btn" href="#/registro">+ Registrar gasto</a><a class="btn" href="#/cobro/${(all.filter(x=>x.i.el.length).sort((a,b)=>a.i.est.prio-b.i.est.prio)[0]||{c:{id:S.ui.last}}).c.id}">Generar cobro manual</a></div></header>
-  ${S.ui.tour?`<section class="tour" aria-label="Recorrido sugerido"><div><div class="b">Demo interactiva · todo funciona con datos de ejemplo</div><ol class="sm"><li><a href="#/bandeja">Bandeja</a>: sincroniza el correo y la carpeta, y confirma a qué cliente va cada rendición.</li><li><a href="#/cliente/robles">Cuenta corriente</a>: mira cómo cambió el saldo del cliente y su respaldo.</li><li><a href="#/cobro/robles">Cobro automático</a>: ajusta la regla, revisa el correo y apruébalo.</li><li>Vuelve a la cuenta y marca el pago recibido.</li></ol></div><button type="button" class="btn sm" data-act="tour-off">Ocultar</button></section>`:''}
+  ${S.ui.tour?`<section class="tour" aria-label="Recorrido sugerido"><div><div class="b">Demo interactiva · todo funciona con datos de ejemplo</div><ol class="sm"><li><a href="#/bandeja">Bandeja</a>: sincroniza el correo y la carpeta, y confirma a qué cliente va cada rendición.</li><li><a href="#/cliente/robles">Cuenta corriente</a>: mira cómo cambió el saldo del cliente y su respaldo.</li><li><a href="#/cobro/robles">Cobro automático</a>: ajusta la regla, revisa el correo y apruébalo.</li><li>Vuelve a la cuenta y marca el pago recibido.</li><li><a href="#/provisiones">Provisiones</a> y <a href="#/reportes">Reportes</a>: fondos anticipados por los clientes y la vista para socios.</li></ol></div><button type="button" class="btn sm" data-act="tour-off">Ocultar</button></section>`:''}
   <section class="kpis" aria-label="Indicadores">
    <a class="kpi pri" href="#/bandeja"><div class="kt">Rendiciones por asignar</div><div class="kv">${nuevos}</div><div class="ks">Llegadas por correo y carpeta</div></a>
    <div class="kpi"><div class="kt">Gastos por cobrar</div><div class="kv">${clp(porCobrar)}</div><div class="ks">${conSaldo} clientes · ${abiertos} gastos</div></div>
    <div class="kpi"><div class="kt">Clientes sobre su tope</div><div class="kv" style="color:${sobre?'var(--warn)':'inherit'}">${sobre}</div><div class="ks">${sobre?'Cobro automático se envía hoy '+(horas.join(' / ')||'—'):'Ninguno por ahora'}</div></div>
    <div class="kpi"><div class="kt">Cobros enviados en ${MESES[f.getUTCMonth()]}</div><div class="kv">${kn.length}</div><div class="ks">${kn.length?clp(knM)+' · '+pct+'% ya pagado':'—'}</div></div>
-   <div class="kpi"><div class="kt">Fondos provisionados</div><div class="kv">${clp(fondos)}</div><div class="ks">Anticipos de clientes sin usar</div></div>
+   <a class="kpi" href="#/provisiones"><div class="kt">Fondos provisionados</div><div class="kv">${clp(fondos)}</div><div class="ks">Anticipos de clientes sin usar</div></a>
    <div class="kpi ${sinResp?'warn':''}"><div class="kt">Gastos sin respaldo</div><div class="kv">${sinResp}</div><div class="ks">No se pueden cobrar hasta adjuntar boleta</div></div>
   </section>
   <section class="card" aria-label="Cuentas corrientes">
@@ -845,18 +875,250 @@ function viewCobro(main,id){
   refresh();
 }
 
+/* ================= Vista: Provisiones de fondos ================= */
+let vFiltro='todos';
+const gastoDeAbono=a=>S.gastos.find(g=>g.clienteId===a.clienteId&&g.pagador==='provision'&&g.fecha===a.fecha&&g.monto===a.monto);
+function descargarCSV(nombre,rows){
+  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+const PROV_EST={ok:'Fondos suficientes',reponer:'Por reponer',sin:'Sin provisión'};
+function exportarProvisiones(){
+  const rows=[['Cliente','Abogado responsable','Recibido','Aplicado','Disponible','Gasto últimos 30 días','Estado']];
+  S.clientes.forEach(c=>{const p=provInfo(c);rows.push([c.nombre,c.abogado,p.rec,p.apl,p.disp,p.g30,PROV_EST[p.k]])});
+  descargarCSV('provisiones_'+HOY+'.csv',rows);toast('Provisiones exportadas (CSV, se abre en Excel).');
+}
+function viewProvisiones(main){
+  const all=S.clientes.map(c=>({c,p:provInfo(c)}));
+  const mes=HOY.slice(0,7),mesN=MESES[dt(HOY).getUTCMonth()];
+  const fondos=sum(all,x=>Math.max(0,x.p.disp)),conF=all.filter(x=>x.p.disp>0).length;
+  const recM=sum(S.abonos.filter(a=>a.kind==='provision'&&a.fecha.startsWith(mes)),a=>a.monto),aplM=sum(S.abonos.filter(a=>a.kind==='aplicacion'&&a.fecha.startsWith(mes)),a=>a.monto);
+  const rep=all.filter(x=>x.p.k==='reponer'),repSin=rep.filter(x=>!x.p.sol.length);
+  const pend=S.solicitudes.filter(s=>s.estado==='pendiente').sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0),pendM=sum(pend,s=>s.monto);
+  const mov=S.abonos.filter(a=>a.kind==='provision'||a.kind==='aplicacion').sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.creado-a.creado);
+  const movF=a=>{const c=cli(a.clienteId),g=a.kind==='aplicacion'?gastoDeAbono(a):null,lab=a.kind==='provision'?'Provisión recibida':a.cobroId?'Descontada de un cobro':'Pagó un gasto';
+    return `<tr><td class="sm" style="white-space:nowrap">${dmy(a.fecha)}</td><td><a href="#/cliente/${c.id}" class="b" style="text-decoration:none">${esc(c.nombre)}</a></td><td><div class="b">${lab}</div><div class="xs muted">${esc(g?g.concepto+' · '+g.proveedor:a.detalle)}</div></td><td class="num b ${a.kind==='provision'?'ok':''}">${a.kind==='provision'?'+ ':'− '}${clp(a.monto)}</td></tr>`};
+  main.innerHTML=`
+  <header class="head"><div><h1>Provisiones de fondos</h1><p class="sub">Anticipos que los clientes depositan para que el estudio pague notarías, conservadores y otros gastos sin adelantar su propio dinero. El fondo no es una deuda del cliente: se descuenta a medida que se usa y el sistema avisa cuándo reponerlo.</p></div>
+   <div class="row"><button type="button" class="btn pri" data-act="prov-nueva">Registrar provisión recibida</button><button type="button" class="btn" data-act="prov-solicitar" data-id="">Solicitar provisión</button><button type="button" class="btn" data-act="prov-export">Exportar (CSV)</button></div></header>
+  <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px" aria-label="Indicadores de provisiones">
+   <div class="kpi pri"><div class="kt">Fondos disponibles</div><div class="kv">${clp(fondos)}</div><div class="ks">En ${conF} ${conF===1?'cliente':'clientes'}</div></div>
+   <div class="kpi"><div class="kt">Recibido en ${mesN}</div><div class="kv">${clp(recM)}</div><div class="ks">Provisiones depositadas</div></div>
+   <div class="kpi"><div class="kt">Usado en ${mesN}</div><div class="kv">${clp(aplM)}</div><div class="ks">Gastos pagados y descuentos en cobros</div></div>
+   <div class="kpi ${rep.length?'warn':''}"><div class="kt">Fondos por reponer</div><div class="kv">${rep.length}</div><div class="ks">${rep.length?(repSin.length?repSin.length+' sin solicitud enviada':'Todas con solicitud enviada'):'Todos sobre el mínimo de '+clp(PROV_MIN)}</div></div>
+   <div class="kpi"><div class="kt">Solicitudes pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length?clp(pendM)+' esperando depósito':'Nada por esperar'}</div></div></section>
+  ${pend.length?`<section class="card pad" aria-label="Solicitudes pendientes"><h2>Solicitudes enviadas, esperando depósito</h2><div class="xs muted" style="margin:2px 0 6px">Cuando el cliente deposita, márcala como recibida para que el fondo quede disponible.</div>
+   ${pend.map(s=>{const c=cli(s.clienteId);return `<div class="li" style="align-items:center"><div><div class="b">${esc(c.nombre)}</div><div class="xs muted">Enviada el ${dmy(s.fecha)} (${hace(diasEntre(s.fecha,HOY))}) a ${esc(c.regla.para||c.email)}</div></div><div class="row" style="gap:12px"><div class="b">${clp(s.monto)}</div><button type="button" class="btn sm pri" data-act="sol-recibir" data-id="${s.id}">Marcar como recibida</button><button type="button" class="btn sm" data-act="sol-anular" data-id="${s.id}">Anular</button></div></div>`}).join('')}</section>`:''}
+  <section class="card" aria-label="Provisión por cliente"><div class="cardhead"><h2>Provisión por cliente</h2><div class="row" style="gap:8px"><button type="button" class="btn sm seg" data-vf="todos">Todos</button><button type="button" class="btn sm seg" data-vf="fondos">Con fondos</button><button type="button" class="btn sm seg warnt" data-vf="rep">Por reponer</button><button type="button" class="btn sm seg" data-vf="sin">Sin provisión</button></div></div>
+   <div class="scroll"><table><thead><tr><th>Cliente</th><th style="min-width:210px">Fondo disponible</th><th class="num">Gasto últimos 30 días</th><th>Estado</th><th></th></tr></thead><tbody id="vfilas"></tbody></table></div>
+   <p class="xs muted" style="padding:10px 20px 14px">El sistema sugiere una provisión según el gasto de los últimos 30 días y alerta cuando el fondo baja de ${clp(PROV_MIN)}.</p></section>
+  <section class="card" aria-label="Movimientos de provisión"><div class="cardhead"><h2>Movimientos de provisión</h2></div>
+    <div class="scroll"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Movimiento</th><th class="num">Monto</th></tr></thead><tbody>${mov.slice(0,12).map(movF).join('')||'<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">Todavía no hay movimientos.</td></tr>'}</tbody></table></div>
+    ${mov.length>12?`<p class="xs muted" style="padding:10px 20px 14px">Se muestran los 12 más recientes de ${mov.length}. El detalle completo está en cada cuenta corriente.</p>`:''}</section>
+  <section class="card pad" aria-label="Cómo funciona"><h2 style="margin-bottom:12px">Cómo funciona</h2>
+   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
+    <div class="sm"><div class="b" style="margin-bottom:4px">1 · El cliente deposita un fondo</div>Se registra como provisión: queda a su favor y no aumenta lo que debe.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">2 · Los gastos salen del fondo</div>Al registrar un gasto con «Provisión del cliente», se descuenta de inmediato y no genera cobro.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">3 · También se descuenta de los cobros</div>Si la regla lo indica, el cobro automático usa primero el fondo y solo cobra la diferencia.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">4 · El sistema avisa cuándo reponer</div>Bajo ${clp(PROV_MIN)} el cliente aparece como «Por reponer» y se envía la solicitud con un clic.</div></div></section>`;
+  const filas=()=>{
+    const ord={reponer:0,sin:1,ok:2};
+    const rows=all.filter(x=>vFiltro==='todos'||(vFiltro==='fondos'&&x.p.rec>0)||(vFiltro==='rep'&&x.p.k==='reponer')||(vFiltro==='sin'&&x.p.k==='sin')).sort((a,b)=>ord[a.p.k]-ord[b.p.k]||b.p.g30-a.p.g30);
+    $('#vfilas').innerHTML=rows.length?rows.map(({c,p})=>{
+      const pc=p.rec?Math.max(0,Math.min(100,Math.round(p.disp/p.rec*100))):0;
+      const est=p.k==='ok'?pill('ok','Fondos suficientes'):p.sol.length?pill('blue','Solicitud enviada '+d2(p.sol[0].fecha)):p.k==='reponer'?pill('over','Por reponer'):pill('gray','Sin provisión');
+      const meses=p.rec&&p.g30>0?`Cubre ~${(Math.max(0,p.disp)/p.g30).toFixed(1).replace('.',',')} meses de gasto`:'';
+      const accion=p.sol.length?`<button type="button" class="btn sm" data-act="sol-recibir" data-id="${p.sol[0].id}">Marcar recibida</button>`:p.k==='ok'?'':`<button type="button" class="btn sm pri" data-act="prov-solicitar" data-id="${c.id}">${p.k==='reponer'?'Solicitar reposición':'Solicitar provisión'}</button>`;
+      return `<tr><td style="min-width:190px"><div class="b">${esc(c.nombre)}</div><div class="xs muted">Resp.: ${esc(c.abogado)}</div></td>
+       <td>${p.rec?`<div class="b">${clp(Math.max(0,p.disp))}</div><div class="bar" style="margin-top:4px" title="${pc}% del fondo recibido"><div style="width:${pc}%;background:${p.k==='reponer'?'#C2410C':'#0F5D5E'}"></div></div><div class="xs muted" style="margin-top:3px">Recibido ${clp(p.rec)} · usado ${clp(p.apl)}</div>`:'<span class="muted">Sin fondo recibido</span>'}</td>
+       <td class="num">${clp(p.g30)}<div class="xs muted">${p.k==='ok'?meses:'Sugerida: '+clp(p.sug)}</div></td><td>${est}</td>
+       <td><div class="row" style="gap:10px;flex-wrap:nowrap">${accion}<a class="b sm" href="#/cliente/${c.id}">Ver cuenta</a></div></td></tr>`}).join(''):'<tr><td colspan="5" class="muted" style="text-align:center;padding:28px">No hay clientes que coincidan con el filtro.</td></tr>';
+  };
+  const marcar=()=>$$('[data-vf]',main).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vf===vFiltro)));
+  marcar();filas();
+  $$('[data-vf]',main).forEach(b=>b.addEventListener('click',()=>{vFiltro=b.dataset.vf;marcar();filas()}));
+}
+function modalProvision(o){
+  const sol=o.solId?S.solicitudes.find(s=>s.id===o.solId):null,cid0=sol?sol.clienteId:(o.clienteId||'');
+  openModal('Registrar provisión recibida',`<form id="fProv" class="form" novalidate>
+   <div><label for="vc">Cliente</label><select id="vc"><option value="">Selecciona un cliente…</option>${S.clientes.map(k=>`<option value="${k.id}" ${k.id===cid0?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div>
+   <div id="vsolw" class="chk" hidden><input id="vsol" type="checkbox" checked><label for="vsol" id="vsoll"></label></div>
+   <div class="g2"><div><label for="vm">Monto recibido</label><input id="vm" inputmode="numeric" autocomplete="off"></div><div><label for="vf">Fecha del depósito</label><input id="vf" type="date" value="${HOY}" max="${HOY}"></div></div>
+   <div><label for="vr">Referencia</label><input id="vr" value="Transferencia · provisión de fondos"></div>
+   <p class="xs muted">El monto queda como fondo disponible del cliente: no aumenta lo que debe y se usa para pagar gastos o se descuenta de sus cobros.</p>
+   <div id="verr" class="notice err" role="alert" hidden></div>
+   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Registrar provisión</button></div></form>`,m=>{
+    const cur=()=>sol&&$('#vc',m).value===sol.clienteId?sol:S.solicitudes.find(s=>s.clienteId===$('#vc',m).value&&s.estado==='pendiente');
+    const sync=setM=>{const s=cur();$('#vsolw',m).hidden=!s;if(s){$('#vsoll',m).textContent=`Corresponde a la solicitud del ${d2(s.fecha)} por ${clp(s.monto)}`;if(setM)$('#vm',m).value=clp(s.monto)}else if(setM)$('#vm',m).value=''};
+    sync(true);
+    $('#vc',m).addEventListener('change',()=>sync(true));
+    $('#vm',m).addEventListener('blur',e=>{const v=parseClp(e.target.value);e.target.value=v?clp(v):''});
+    $('#fProv',m).addEventListener('submit',e=>{e.preventDefault();
+      const c=cli($('#vc',m).value),monto=parseClp($('#vm',m).value),f=$('#vf',m).value,ref=$('#vr',m).value.trim()||'Transferencia · provisión de fondos';
+      const err=t=>{const n=$('#verr',m);n.textContent=t;n.hidden=false};
+      if(!c)return err('Selecciona el cliente.');
+      if(!(monto>0))return err('Indica un monto mayor a cero.');
+      if(!f||f>HOY)return err('La fecha no puede estar vacía ni ser posterior a hoy.');
+      const s=cur(),vincular=s&&!$('#vsolw',m).hidden&&$('#vsol',m).checked;
+      registrarPago(c,'provision',monto,f,ref,null);
+      if(vincular){s.estado='recibida';s.recibida=f}
+      save();closeModal();
+      toast(`Provisión de ${clp(monto)} registrada para ${c.nombre} (fondos disponibles: ${clp(provision(c))}).`);route();
+    });
+  });
+}
+const solPrev=(c,monto)=>{const r=c.regla,para=r.para||c.email;
+  return `<div class="xs muted" style="margin-bottom:6px"><b>Para:</b> ${esc(para)} · <b>CC:</b> ${esc(r.cc||'—')}</div>
+   <div class="b sm" style="margin-bottom:8px">Solicitud de provisión de fondos · ${esc(c.nombre)}${monto?' · '+clp(monto):''}</div>
+   <p class="sm" style="line-height:1.55">Estimado/a ${esc(c.contacto)}: para cubrir los gastos de ${esc(c.materiasDesc)} (notaría, conservadores, publicaciones y otros), solicitamos una provisión de fondos por <b>${monto?clp(monto):'$ —'}</b>. Los fondos quedan a su favor y se usan solo para pagar gastos con su respaldo; en cada rendición le informaremos el saldo disponible y, al término del encargo, devolvemos lo no utilizado.</p>
+   <p class="sm" style="margin-top:8px;line-height:1.55">Puede depositar por transferencia a Banco Ejemplo, cuenta corriente N.º 0000-0000-00, a nombre de ${esc(ESTUDIO)}.</p>`};
+function modalSolicitud(cid){
+  openModal('Solicitar provisión de fondos',`<form id="fSol" class="form" novalidate>
+   <div class="g2"><div><label for="sc">Cliente</label><select id="sc"><option value="">Selecciona un cliente…</option>${S.clientes.map(k=>`<option value="${k.id}" ${k.id===cid?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div>
+   <div><label for="sm">Monto a solicitar</label><input id="sm" inputmode="numeric" autocomplete="off"></div></div>
+   <div id="sinfo" class="sm muted"></div>
+   <div id="sprev" class="paper" style="padding:16px" aria-label="Vista previa del correo"></div>
+   <div id="serr" class="notice err" role="alert" hidden></div>
+   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Enviar solicitud</button></div></form>`,m=>{
+    $('.modal',m).style.width='min(640px,100%)';
+    const c0=()=>cli($('#sc',m).value);
+    const pintar=()=>{const c=c0();
+      if(!c){$('#sinfo',m).innerHTML='';$('#sprev',m).innerHTML='<span class="muted sm">Elige un cliente para ver el correo que recibirá.</span>';return}
+      const p=provInfo(c),monto=parseClp($('#sm',m).value);
+      $('#sinfo',m).innerHTML=`Gasto de los últimos 30 días: <b>${clp(p.g30)}</b> · Provisión disponible: <b>${clp(Math.max(0,p.disp))}</b> · Sugerido: <b>${clp(p.sug)}</b>${p.sol.length?`<div class="notice info" style="margin-top:8px">Ya hay una solicitud pendiente de ${clp(p.sol[0].monto)} enviada el ${d2(p.sol[0].fecha)}.</div>`:''}`;
+      $('#sprev',m).innerHTML=solPrev(c,monto)};
+    $('#sc',m).addEventListener('change',()=>{const c=c0();$('#sm',m).value=c?clp(provInfo(c).sug):'';pintar()});
+    $('#sm',m).addEventListener('input',pintar);
+    $('#sm',m).addEventListener('blur',e=>{const v=parseClp(e.target.value);e.target.value=v?clp(v):''});
+    if(c0())$('#sm',m).value=clp(provInfo(c0()).sug);
+    pintar();
+    $('#fSol',m).addEventListener('submit',e=>{e.preventDefault();
+      const c=c0(),monto=parseClp($('#sm',m).value),err=t=>{const n=$('#serr',m);n.textContent=t;n.hidden=false};
+      if(!c)return err('Selecciona el cliente.');
+      if(!(monto>0))return err('Indica un monto mayor a cero.');
+      const para=c.regla.para||c.email;
+      if(!/\S+@\S+\.\S+/.test(String(para).split(/[;,]/)[0]))return err('El cliente no tiene un correo válido para enviar la solicitud. Revísalo en «Cobros automáticos».');
+      S.solicitudes.push({id:'sp'+(++S.seq),clienteId:c.id,fecha:HOY,monto,estado:'pendiente'});save();closeModal();
+      toast(`Solicitud de ${clp(monto)} enviada a ${para}. Queda esperando el depósito.`);route();
+    });
+  });
+}
+
+/* ================= Vista: Reportes ================= */
+let rPer='mes';
+const EDAD=[['0–15 días',0,15,'#8FBFC0'],['16–30 días',16,30,'#4F9697'],['31–60 días',31,60,'#1F6E6F'],['Más de 60 días',61,1e9,'#0A4243']];
+const PAGADOR={estudio:'Fondos del estudio',provision:'Provisión del cliente',abogado:'Abogado (rendición interna)'};
+function rangoRep(){
+  const f=dt(HOY);
+  if(rPer==='mes')return [HOY.slice(0,7)+'-01',HOY,cap(MESES[f.getUTCMonth()])+' '+f.getUTCFullYear()];
+  if(rPer==='90')return [addDays(HOY,-89),HOY,'Últimos 90 días'];
+  return [[...S.gastos.map(g=>g.fecha),...S.abonos.map(a=>a.fecha),...S.cobros.map(k=>k.fecha)].reduce((t,x)=>x<t?x:t,HOY),HOY,'Todo el período'];
+}
+function abiertos(c,i){
+  let rem=Math.max(0,i.saldo);
+  return S.gastos.filter(g=>g.clienteId===c.id&&g.cobrable&&(!g.cobroId||(S.cobros.find(k=>k.numero===g.cobroId)||{}).estado==='enviado'))
+    .sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.creado-a.creado).map(g=>{const m=Math.min(g.monto,rem);rem-=m;return {g,m}}).filter(x=>x.m>0);
+}
+/* Cobrado = pagos registrados en la cuenta + cobros ya pagados cuyo pago quedó en el saldo anterior (sin movimiento propio) */
+function cobradoEn(inR,cid){
+  const pg=S.abonos.filter(a=>a.kind==='pago'&&inR(a.fecha)&&(!cid||a.clienteId===cid));
+  const leg=S.cobros.filter(k=>k.estado==='pagado'&&k.monto>0&&k.pagadoFecha&&inR(k.pagadoFecha)&&pagadoDe(k)===0&&(!cid||k.clienteId===cid));
+  return {m:sum(pg,a=>a.monto)+sum(leg,k=>k.monto),n:pg.length+leg.length};
+}
+function resumenClientes(inR){
+  return S.clientes.map(c=>{const i=info(c),gs=S.gastos.filter(g=>g.clienteId===c.id&&inR(g.fecha)),
+    pg=cobradoEn(inR,c.id).m,
+    ps=S.cobros.filter(k=>k.clienteId===c.id&&k.estado==='pagado'&&k.monto>0&&k.pagadoFecha).map(k=>diasEntre(k.fecha,k.pagadoFecha));
+    return {c,n:gs.length,g:sum(gs,x=>x.monto),pg,pc:Math.max(0,i.saldo),prov:Math.max(0,i.prov),dias:ps.length?Math.round(sum(ps)/ps.length):null}}).sort((a,b)=>b.g-a.g||b.pc-a.pc);
+}
+function exportarResumen(){
+  const [d0,d1,lab]=rangoRep(),rows=[['Cliente','Abogado responsable','Gastos (n.º)','Gastado','Cobrado','Por cobrar hoy','Provisión disponible','Días promedio de pago']];
+  resumenClientes(f=>f>=d0&&f<=d1).forEach(r=>rows.push([r.c.nombre,r.c.abogado,r.n,r.g,r.pg,r.pc,r.prov,r.dias==null?'':r.dias]));
+  descargarCSV(`resumen_clientes_${HOY}.csv`,rows);toast(`Resumen por cliente exportado (${lab}).`);
+}
+function exportarGastos(){
+  const [d0,d1,lab]=rangoRep(),rows=[['Fecha','Cliente','Materia','Tipo','Proveedor','Documento','Concepto','Monto','Cobrable','Pagado con','Respaldo','Cobro n.º']];
+  S.gastos.filter(g=>g.fecha>=d0&&g.fecha<=d1).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.creado-b.creado).forEach(g=>{const c=cli(g.clienteId);
+    rows.push([dmy(g.fecha),c.nombre,matNombre(c,g.materiaId),g.tipo,g.proveedor,docLabel(g),g.concepto,g.monto,g.cobrable?'Sí':'No',PAGADOR[g.pagador]||g.pagador,g.respaldo?'Sí':'Falta',typeof g.cobroId==='number'?pad(g.cobroId):(g.cobroId==='PROV'?'Provisión':'')])});
+  descargarCSV(`gastos_${HOY}.csv`,rows);toast(`Gastos exportados (${lab}).`);
+}
+const barras=rows=>{const mx=Math.max(1,...rows.map(r=>r.v));return `<div class="rbs">${rows.map(r=>`<div class="rb" title="${esc(r.t)}"><div><div class="b sm">${esc(r.n)}</div>${r.s?`<div class="xs muted">${esc(r.s)}</div>`:''}</div><div class="tr" aria-hidden="true"><div style="width:${Math.max(1,r.v/mx*100)}%"></div></div><div class="v"><b>${clp(r.v)}</b>${r.p?`<div class="xs muted">${r.p}</div>`:''}</div></div>`).join('')}</div>`};
+function viewReportes(main){
+  const [d0,d1]=rangoRep(),inR=f=>f>=d0&&f<=d1,f0=dt(HOY);
+  const all=S.clientes.map(c=>({c,i:info(c)}));
+  const G=S.gastos.filter(g=>inR(g.fecha)),gastoTot=sum(G,g=>g.monto),nCli=new Set(G.map(g=>g.clienteId)).size;
+  const {m:cobrado,n:nPagos}=cobradoEn(inR);
+  const porCobrar=sum(all,x=>Math.max(0,x.i.saldo)),conSaldo=all.filter(x=>x.i.saldo>0).length;
+  const pagados=S.cobros.filter(k=>k.estado==='pagado'&&k.monto>0&&k.pagadoFecha),dso=pagados.length?Math.round(sum(pagados,k=>diasEntre(k.fecha,k.pagadoFecha))/pagados.length):null;
+  const venc=S.cobros.filter(k=>k.estado==='enviado'&&diasEntre(k.fecha,HOY)>10),vencM=sum(venc,k=>k.monto-pagadoDe(k));
+  /* antigüedad */
+  const ab=all.map(({c,i})=>{const o=abiertos(c,i),b=EDAD.map(([,a,z])=>sum(o.filter(x=>{const e=diasEntre(x.g.fecha,HOY);return e>=a&&e<=z}),x=>x.m));return {c,b,t:sum(b)}}).filter(x=>x.t>0).sort((a,b)=>b.t-a.t);
+  const tb=EDAD.map((_,k)=>sum(ab,x=>x.b[k])),tt=sum(tb);
+  /* por tipo y por abogado */
+  const tip={};G.forEach(g=>{const o=tip[g.tipo]||(tip[g.tipo]={v:0,n:0});o.v+=g.monto;o.n++});
+  const tRows=Object.entries(tip).map(([k,o])=>({n:TIPO_CORTO[k]||k,s:o.n+(o.n===1?' gasto':' gastos'),v:o.v,p:gastoTot?Math.round(o.v/gastoTot*100)+'%':'',t:k+': '+clp(o.v)})).sort((a,b)=>b.v-a.v);
+  const abg={};S.clientes.forEach(c=>{const o=abg[c.abogado]||(abg[c.abogado]={v:0,cl:0,pc:0});o.cl++;o.pc+=Math.max(0,info(c).saldo);o.v+=sum(G.filter(g=>g.clienteId===c.id),g=>g.monto)});
+  const aRows=Object.entries(abg).map(([k,o])=>({n:k,s:o.cl+' clientes · por cobrar '+clp(o.pc),v:o.v,p:gastoTot?Math.round(o.v/gastoTot*100)+'%':'',t:k+': '+clp(o.v)})).sort((a,b)=>b.v-a.v);
+  /* resumen por cliente */
+  const res=resumenClientes(inR),rt={n:sum(res,r=>r.n),g:sum(res,r=>r.g),pg:sum(res,r=>r.pg),pc:sum(res,r=>r.pc),prov:sum(res,r=>r.prov)};
+  /* cobros */
+  const kob=S.cobros.filter(k=>inR(k.fecha)||k.estado==='enviado').sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.numero-a.numero);
+  /* controles */
+  const sinR=S.gastos.filter(g=>g.cobrable&&!g.respaldo),nuevos=S.bandeja.filter(b=>b.estado==='nuevo').sort((a,b)=>a.recibido.localeCompare(b.recibido));
+  const grandes=S.gastos.filter(g=>g.cobrable&&!g.cobroId&&g.monto>UMBRAL),sobre=all.filter(x=>x.i.sobreTope),repon=S.clientes.filter(c=>provInfo(c).k==='reponer');
+  const gCli=[...new Set(grandes.map(g=>g.clienteId))];
+  const ctl=[
+   ['Gastos sin respaldo',sinR.length?`${clp(sum(sinR,g=>g.monto))} · ${sinR.map(g=>esc(cli(g.clienteId).nombre)).join(', ')}`:'Todos los gastos tienen respaldo',sinR.length,sinR.length?'#/cliente/'+sinR[0].clienteId:''],
+   ['Gastos por visar (mayores a '+clp(UMBRAL)+')',grandes.length?`${clp(sum(grandes,g=>g.monto))} · ${gCli.map(id=>esc(cli(id).nombre)).join(', ')}`:'Ninguno esperando visación',grandes.length,grandes.length?'#/cobro/'+gCli[0]:''],
+   ['Rendiciones por asignar en la bandeja',nuevos.length?`La más antigua llegó ${recibidoTxt(nuevos[0].recibido)}`:'La bandeja está al día',nuevos.length,'#/bandeja'],
+   ['Clientes sobre su tope',sobre.length?sobre.map(x=>esc(x.c.nombre)).join(', '):'Ninguno por ahora',sobre.length,'#/panel'],
+   ['Provisiones por reponer',repon.length?repon.map(c=>esc(c.nombre)).join(', '):'Todas sobre el mínimo',repon.length,'#/provisiones']];
+  main.innerHTML=`
+  <header class="head"><div><h1>Reportes</h1><p class="sub">Vista para socios y administración: cuánto se gasta, en qué, quién adeuda y cuánto tarda en pagar. El período filtra gastos y pagos; lo marcado «al día de hoy» siempre muestra la situación actual.</p></div>
+   <div class="row"><button type="button" class="btn" data-act="rep-resumen">Exportar resumen por cliente</button><button type="button" class="btn" data-act="rep-gastos">Exportar gastos del período</button></div></header>
+  <div class="row" role="group" aria-label="Período del reporte" style="gap:8px"><span class="sm muted">Período</span>${[['mes',cap(MESES[f0.getUTCMonth()])+' '+f0.getUTCFullYear()],['90','Últimos 90 días'],['todo','Todo el período']].map(([k,t])=>`<button type="button" class="chip" data-per="${k}" aria-pressed="${k===rPer}">${t}</button>`).join('')}<span class="sm muted">${dmy(d0)} al ${dmy(d1)}</span></div>
+  <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px" aria-label="Indicadores del período">
+   <div class="kpi pri"><div class="kt">Gastos del período</div><div class="kv">${clp(gastoTot)}</div><div class="ks">${G.length} gastos · ${nCli} ${nCli===1?'cliente':'clientes'}</div></div>
+   <div class="kpi"><div class="kt">Cobrado en el período</div><div class="kv">${clp(cobrado)}</div><div class="ks">${nPagos} ${nPagos===1?'pago recibido':'pagos recibidos'}</div></div>
+   <div class="kpi"><div class="kt">Por cobrar, al día de hoy</div><div class="kv">${clp(porCobrar)}</div><div class="ks">${conSaldo} clientes con saldo</div></div>
+   <div class="kpi"><div class="kt">Días promedio de pago</div><div class="kv">${dso==null?'—':dso+' días'}</div><div class="ks">${dso==null?'Aún no hay cobros pagados':'Histórico · '+pagados.length+' cobros pagados'}</div></div>
+   <div class="kpi ${venc.length?'warn':''}"><div class="kt">Cobros vencidos, al día de hoy</div><div class="kv">${venc.length}</div><div class="ks">${venc.length?clp(vencM)+' con más de 10 días sin pago':'Ninguno con más de 10 días'}</div></div></section>
+  <section class="card pad" aria-label="Antigüedad de lo por cobrar"><h2>Antigüedad de lo por cobrar</h2><div class="xs muted" style="margin:2px 0 14px">Al día de hoy, según la fecha en que se pagó cada gasto.${tt&&!tb[2]&&!tb[3]?' Ningún saldo supera los 30 días.':''}</div>
+   ${tt?`<div class="sgb" role="img" aria-label="${EDAD.map((e,k)=>e[0]+': '+clp(tb[k])).join('; ')}">${EDAD.map((e,k)=>tb[k]>0?`<span style="width:${tb[k]/tt*100}%;background:${e[3]}" title="${e[0]}: ${clp(tb[k])}"></span>`:'').join('')}</div>
+   <div class="leg">${EDAD.map((e,k)=>`<span><i class="sw" style="background:${e[3]}"></i>${e[0]} · <b>${clp(tb[k])}</b>${tt?' ('+Math.round(tb[k]/tt*100)+'%)':''}</span>`).join('')}</div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Cliente</th>${EDAD.map(e=>`<th class="num">${e[0]}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${ab.map(x=>`<tr><td><a class="b" href="#/cliente/${x.c.id}" style="text-decoration:none">${esc(x.c.nombre)}</a></td>${x.b.map(v=>`<td class="num ${v?'':'muted'}">${v?clp(v):'—'}</td>`).join('')}<td class="num b">${clp(x.t)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td>${tb.map(v=>`<td class="num">${v?clp(v):'—'}</td>`).join('')}<td class="num">${clp(tt)}</td></tr></tfoot></table></div>`:'<p class="muted sm">No hay saldos por cobrar.</p>'}</section>
+  <div class="grid2">
+   <section class="card pad" aria-label="Gasto por tipo"><h2>En qué se gasta</h2><div class="xs muted" style="margin:2px 0 8px">Gasto del período por tipo de proveedor</div>${tRows.length?barras(tRows):'<p class="muted sm">Sin gastos en el período.</p>'}</section>
+   <section class="card pad" aria-label="Gasto por abogado"><h2>Por abogado responsable</h2><div class="xs muted" style="margin:2px 0 8px">Gasto del período en los clientes de cada abogado</div>${barras(aRows)}</section></div>
+  <section class="card" aria-label="Resumen por cliente"><div class="cardhead"><h2>Resumen por cliente</h2><span class="xs muted">Pago promedio: histórico de cada cliente</span></div>
+   <div class="scroll"><table><thead><tr><th>Cliente</th><th>Abogado</th><th class="num">Gastos</th><th class="num">Gastado</th><th class="num">Cobrado</th><th class="num">Por cobrar hoy</th><th class="num">Provisión</th><th class="num">Pago promedio</th></tr></thead><tbody>
+   ${res.map(r=>`<tr><td><a class="b" href="#/cliente/${r.c.id}" style="text-decoration:none">${esc(r.c.nombre)}</a></td><td class="sm">${esc(r.c.abogado)}</td><td class="num">${r.n}</td><td class="num b">${r.g?clp(r.g):'—'}</td><td class="num">${r.pg?clp(r.pg):'—'}</td><td class="num ${r.pc?'b':'muted'}">${r.pc?clp(r.pc):'—'}</td><td class="num">${r.prov?clp(r.prov):'—'}</td><td class="num">${r.dias==null?'—':r.dias+' días'}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td></td><td class="num">${rt.n}</td><td class="num">${clp(rt.g)}</td><td class="num">${clp(rt.pg)}</td><td class="num">${clp(rt.pc)}</td><td class="num">${clp(rt.prov)}</td><td class="num">${dso==null?'—':dso+' días'}</td></tr></tfoot></table></div></section>
+  <section class="card" aria-label="Cobros enviados"><div class="cardhead"><h2>Cobros enviados</h2><span class="xs muted">Del período, más los que siguen esperando pago</span></div>
+   <div class="scroll"><table><thead><tr><th>Cobro</th><th>Cliente</th><th>Enviado</th><th>Motivo</th><th class="num">Monto</th><th>Estado</th></tr></thead><tbody>
+   ${kob.length?kob.map(k=>{const c=cli(k.clienteId),dd=diasEntre(k.fecha,HOY),pg=pagadoDe(k);
+     const est=k.estado==='pagado'?(k.monto?pill('ok','Pagado en '+diasEntre(k.fecha,k.pagadoFecha)+' días'):pill('ok','Cubierto con provisión')):(dd>10?pill('err','Vencido · '+dd+' días sin pago'):pill('blue','Esperando pago · '+dd+' días'));
+     return `<tr><td class="b">n.º ${pad(k.numero)}</td><td><a class="b" href="#/cliente/${c.id}" style="text-decoration:none">${esc(c.nombre)}</a></td><td class="sm">${dmy(k.fecha)}</td><td class="sm">${esc(cap(k.motivo))}</td><td class="num b">${clp(k.monto)}${k.estado==='enviado'&&pg?`<div class="xs muted">${clp(pg)} abonado</div>`:''}</td><td>${est}</td></tr>`}).join(''):'<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No hay cobros en el período.</td></tr>'}</tbody></table></div></section>
+  <section class="card pad" aria-label="Pendientes de control"><h2 style="margin-bottom:4px">Pendientes de control</h2><div class="xs muted" style="margin-bottom:4px">Al día de hoy</div>
+   ${ctl.map(([t,d,n,h])=>`<${h?'a href="'+h+'"':'div'} class="li" style="align-items:center"><div><div class="b">${t}</div><div class="xs muted">${d}</div></div>${n?pill('over',String(n)):pill('ok','Sin pendientes')}</${h?'a':'div'}>`).join('')}</section>`;
+  $$('[data-per]',main).forEach(b=>b.addEventListener('click',()=>{rPer=b.dataset.per;viewReportes(main);const x=$('[data-per="'+rPer+'"]',main);if(x)x.focus()}));
+}
+
 /* ================= Router y eventos globales ================= */
 function route(){
   closeModal();
   const h=location.hash.slice(1)||'/panel',[path,qs]=h.split('?'),seg=path.split('/').filter(Boolean),q=new URLSearchParams(qs||''),name=seg[0]||'panel',main=$('#main');
   clearTimeout(regTimer);
   setNav(name);
-  const T={panel:'Panel general',bandeja:'Bandeja de rendiciones',cliente:'Cuenta corriente',registro:'Registrar gasto',cobro:'Cobro automático'};
+  const T={panel:'Panel general',bandeja:'Bandeja de rendiciones',cliente:'Cuenta corriente',registro:'Registrar gasto',cobro:'Cobro automático',provisiones:'Provisiones de fondos',reportes:'Reportes'};
   if(name==='panel')viewPanel(main);
   else if(name==='bandeja')viewBandeja(main);
   else if(name==='cliente')viewCliente(main,seg[1]||S.ui.last,q);
   else if(name==='registro')viewRegistro(main,q);
   else if(name==='cobro')viewCobro(main,seg[1]||S.ui.last);
+  else if(name==='provisiones')viewProvisiones(main);
+  else if(name==='reportes')viewReportes(main);
   else{location.hash='#/panel';return}
   document.title=(T[name]||'Demo')+' · '+(EMPRESA||'Gastos y rendiciones');
 }
@@ -877,6 +1139,13 @@ document.addEventListener('click',e=>{
   else if(a==='posponer'){const c=cli(curCobro);c.pospuestoHasta=addDays(HOY,7);save();toast('Cobro pospuesto hasta el '+dmy(c.pospuestoHasta)+'.');route()}
   else if(a==='quitar-posp'){const c=cli(curCobro);c.pospuestoHasta=null;save();toast('Posposición quitada.');route()}
   else if(a==='enviar'){const c=cli(curCobro),k=enviarCobro(c);if(k){toast(`Cobro n.º ${pad(k.numero)} enviado a ${c.regla.para} por ${clp(k.monto)}${k.monto?'. Queda esperando el pago.':' (cubierto con provisión).'}`);location.hash='#/cliente/'+c.id}}
+  else if(a==='prov-nueva')modalProvision({});
+  else if(a==='prov-solicitar')modalSolicitud(t.dataset.id||'');
+  else if(a==='sol-recibir')modalProvision({solId:t.dataset.id});
+  else if(a==='sol-anular'){const s=S.solicitudes.find(x=>x.id===t.dataset.id);if(s){s.estado='anulada';save();toast('Solicitud anulada.');route()}}
+  else if(a==='prov-export')exportarProvisiones();
+  else if(a==='rep-resumen')exportarResumen();
+  else if(a==='rep-gastos')exportarGastos();
   else if(a==='sync')sincronizar(t);
   else if(a==='import')$('#fileImp').click();
   else if(/^b-/.test(a))bandejaAccion(a,t.dataset.id);
