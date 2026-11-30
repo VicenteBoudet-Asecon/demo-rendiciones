@@ -83,6 +83,7 @@ label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:6
 input,select,textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;width:100%;color:var(--ink)}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:0;padding:0;accent-color:var(--pri);flex:none}
 .chk{display:flex;gap:10px;align-items:center}.chk label{margin:0;font-weight:500}
+[hidden]{display:none!important}
 fieldset{border:0;margin:0;padding:0}legend{font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;padding:0}
 .form{display:flex;flex-direction:column;gap:18px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -155,7 +156,7 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0;backgr
 (function(){
 'use strict';
 /* ================= Utilidades ================= */
-const HOY='2026-11-27', UMBRAL=150000, PROV_MIN=150000, KEY='rendiciones-demo-v4', KEYP='rendiciones-demo';
+const HOY='2026-11-27', UMBRAL=150000, PROV_MIN=150000, KEY='rendiciones-demo-v5', KEYP='rendiciones-demo';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const $=(s,r=document)=>r.querySelector(s);
@@ -280,7 +281,7 @@ function seed(){
   C({id:'riquelme',nombre:'Familia Riquelme Soto',rut:'12.345.678-5',abogado:'Camila Ibáñez',contacto:'Andrés Riquelme',email:'andres.riquelme@correo.example',materiasDesc:'partición',
     materias:[{id:'rp',nombre:'Partición de herencia',corto:'Partición'}],
     regla:R({porTope:false,tope:0,para:'andres.riquelme@correo.example',cc:'camila.ibanez@estudio.example; cobranzas@estudio.example'})});
-  A('riquelme','2026-11-02','provision',600000,'Transferencia · provisión de fondos');
+  A('riquelme','2026-11-02','provision',600000,'Depósito bancario · cruzado automáticamente');
   G('riquelme','rp','2026-11-05','Notaría','Protocolización de partición',NOT,'Boleta','48.150',150000,{pagador:'provision',cobroId:'PROV'});
   A('riquelme','2026-11-05','aplicacion',150000,'Pagado con provisión de fondos');
   G('riquelme','rp','2026-11-14',CB,'Inscripción de adjudicación',CBR,'Carátula','2.102.011',100000,{pagador:'provision',cobroId:'PROV'});
@@ -289,14 +290,14 @@ function seed(){
   C({id:'pehuen',nombre:'Inversiones Pehuén Ltda.',rut:'77.567.890-1',abogado:'Rodrigo Salas',contacto:'Carolina Vidal',email:'cvidal@pehuen.example',materiasDesc:'constitución de sociedad',
     materias:[{id:'cs',nombre:'Constitución de sociedad',corto:'Constitución'}],
     regla:R({porTope:false,tope:0,para:'cvidal@pehuen.example',cc:'rodrigo.salas@estudio.example; cobranzas@estudio.example'})});
-  A('pehuen','2026-10-26','provision',400000,'Transferencia · provisión de fondos');
+  A('pehuen','2026-10-26','provision',400000,'Depósito bancario · cruzado automáticamente');
   G('pehuen','cs','2026-10-28','Notaría','Escritura de constitución de sociedad',NOT,'Boleta','47.990',210000,{pagador:'provision',cobroId:'PROV'});
   A('pehuen','2026-10-28','aplicacion',210000,'Pagado con provisión de fondos');
   G('pehuen','cs','2026-11-10','Diario Oficial','Publicación de extracto de constitución','Diario Oficial','Factura','4.075',95000,{pagador:'provision',cobroId:'PROV'});
   A('pehuen','2026-11-10','aplicacion',95000,'Pagado con provisión de fondos');
   G('pehuen','cs','2026-11-17',CC,'Inscripción de extracto',CCO,'Boleta','77.060',78000,{pagador:'provision',cobroId:'PROV'});
   A('pehuen','2026-11-17','aplicacion',78000,'Pagado con provisión de fondos');
-  s.solicitudes.push({id:'sp1',clienteId:'vertice',fecha:'2026-11-25',monto:600000,estado:'pendiente'});
+  s.solicitudes.push({id:'sp1',ref:'PV-0001',clienteId:'vertice',fecha:'2026-11-25',monto:600000,estado:'pendiente'});
 
   const orden=(a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;
   s.gastos.sort(orden).forEach((g,i)=>g.creado=i+1);
@@ -424,7 +425,7 @@ function enviarCobro(c){
   const k={numero,clienteId:c.id,fecha:HOY,bruto:i.bruto,provisionAplicada:i.provApl,monto:i.neto,items:i.el.map(g=>g.id),respaldos:i.el.filter(g=>g.respaldo).length,estado:i.neto>0?'enviado':'pagado',pagadoFecha:i.neto>0?null:HOY,motivo};
   i.el.forEach(g=>g.cobroId=numero);
   S.cobros.push(k);
-  if(i.provApl>0)S.abonos.push({id:'a'+(++S.seq),clienteId:c.id,fecha:HOY,kind:'aplicacion',monto:i.provApl,detalle:'Provisión aplicada al cobro n.º '+pad(numero),cobroId:numero,materiaId:null,creado:++S.seq});
+  if(i.provApl>0)S.abonos.push({id:'a'+(++S.seq),clienteId:c.id,fecha:HOY,kind:'aplicacion',monto:i.provApl,detalle:'Provisión consumida en el cobro n.º '+pad(numero),cobroId:numero,materiaId:null,creado:++S.seq});
   c.pospuestoHasta=null;save();return k;
 }
 function pagadoDe(k){return sum(S.abonos.filter(a=>a.kind==='pago'&&a.cobroId===k.numero),a=>a.monto)}
@@ -491,7 +492,7 @@ function viewPanel(main){
    <div class="kpi"><div class="kt">Gastos por cobrar</div><div class="kv">${clp(porCobrar)}</div><div class="ks">${conSaldo} clientes · ${abiertos} gastos</div></div>
    <div class="kpi"><div class="kt">Clientes sobre su tope</div><div class="kv" style="color:${sobre?'var(--warn)':'inherit'}">${sobre}</div><div class="ks">${sobre?'Cobro automático se envía hoy '+(horas.join(' / ')||'—'):'Ninguno por ahora'}</div></div>
    <div class="kpi"><div class="kt">Cobros enviados en ${MESES[f.getUTCMonth()]}</div><div class="kv">${kn.length}</div><div class="ks">${kn.length?clp(knM)+' · '+pct+'% ya pagado':'—'}</div></div>
-   <a class="kpi" href="#/provisiones"><div class="kt">Fondos provisionados</div><div class="kv">${clp(fondos)}</div><div class="ks">Anticipos de clientes sin usar</div></a>
+   <a class="kpi" href="#/provisiones"><div class="kt">Fondos provisionados</div><div class="kv">${clp(fondos)}</div><div class="ks">Anticipos de clientes sin consumir</div></a>
    <div class="kpi ${sinResp?'warn':''}"><div class="kt">Gastos sin respaldo</div><div class="kv">${sinResp}</div><div class="ks">No se pueden cobrar hasta adjuntar boleta</div></div>
   </section>
   <section class="card" aria-label="Cuentas corrientes">
@@ -627,7 +628,7 @@ function viewCliente(main,id,q){
   const fila=x=>{
     if(x.t==='g'){const g=x.g;const pend=g.cobrable&&!g.cobroId;
       return `<tr class="${!g.cobrable?'noc':pend?'pend':''} ${g.id===nuevo?'flash':''}" id="row-${g.id}"><td class="sm" style="white-space:nowrap">${dmy(g.fecha)}</td><td>${esc(matNombre(c,g.materiaId))}</td><td><div class="b">${esc(g.concepto)}</div><div class="xs muted">${esc(g.proveedor)}${g.monto>UMBRAL&&g.cobrable?' · gasto mayor a '+clp(UMBRAL):''}</div></td><td class="sm">${esc(docLabel(g))}</td><td class="num">${g.cobrable?clp(g.monto):'—'}</td><td></td><td class="num b">${g.cobrable?clp(x.saldo):'<span class="xs muted">No cobrable</span>'}</td><td>${g.respaldo?`<button type="button" class="btn sm" data-act="ver-resp" data-id="${g.id}">PDF</button>`:`<span class="warnc xs">Falta respaldo</span><br><button type="button" class="btn sm" style="margin-top:4px" data-act="adjuntar" data-id="${g.id}">Adjuntar</button>`}</td></tr>`}
-    const a=x.a,lab={pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Aplicación de provisión'}[a.kind];
+    const a=x.a,lab={pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Consumo de provisión'}[a.kind];
     return `<tr><td class="sm" style="white-space:nowrap">${dmy(a.fecha)}</td><td>${a.materiaId?esc(matNombre(c,a.materiaId)):'—'}</td><td><div class="b">${lab}</div><div class="xs muted">${esc(a.detalle)}</div></td><td class="sm">${a.kind==='pago'?'Comprobante':'—'}</td><td></td><td class="num ok" ${a.kind==='provision'?'title="Queda como fondo disponible; no reduce el saldo por cobrar"':''}>${clp(a.monto)}${a.kind==='provision'?'<div class="xs muted">fondo</div>':''}</td><td class="num b">${clp(x.saldo)}</td><td></td></tr>`};
   const cobros=i.propios;
   const envTxt=i.envio?(i.envio.fecha===HOY?'hoy ':d2(i.envio.fecha)+' ')+r.hora:'—';
@@ -644,7 +645,7 @@ function viewCliente(main,id,q){
    <div class="scroll"><table><thead><tr><th>Fecha</th><th>Materia</th><th>Concepto</th><th>Documento</th><th class="num">Cargo</th><th class="num">Abono</th><th class="num">Saldo</th><th>Respaldo</th></tr></thead><tbody>${mFiltro?'':abr}${rows.map(fila).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Sin movimientos.</td></tr>'}</tbody></table></div>
    <p class="xs muted" style="padding:10px 20px 14px">Las filas con fondo cremado son gastos aún no cobrados.${mFiltro?' El saldo corresponde a la cuenta completa del cliente.':''}</p></section>
   <section class="card pad" aria-label="Historial de cobros"><h2 style="margin-bottom:10px">Cobros enviados a este cliente</h2>
-   ${cobros.length?cobros.map(k=>{const mes=MESES[+k.fecha.slice(5,7)-1],pg=pagadoDe(k);return `<div class="li" style="align-items:center"><div><div class="b">Cobro n.º ${pad(k.numero)} · ${mes}</div><div class="xs muted">Enviado ${d2(k.fecha)} por ${esc(k.motivo)} · ${k.respaldos} respaldos${k.provisionAplicada?' · provisión aplicada '+clp(k.provisionAplicada):''}</div></div><div class="row" style="gap:14px"><div style="text-align:right"><div class="b">${clp(k.monto)}</div>${k.estado==='pagado'?`<div class="xs ok">${k.monto?'Pagado '+d2(k.pagadoFecha):'Cubierto con provisión'}</div>`:`<div class="xs" style="color:var(--blue)">Enviado · esperando pago${pg?' ('+clp(pg)+' abonado)':''}</div>`}</div>${k.estado==='enviado'?`<button type="button" class="btn sm" data-act="pagar-cobro" data-n="${k.numero}">Marcar como pagado</button>`:''}</div></div>`}).join(''):'<p class="muted sm">Todavía no se han enviado cobros.</p>'}</section>
+   ${cobros.length?cobros.map(k=>{const mes=MESES[+k.fecha.slice(5,7)-1],pg=pagadoDe(k);return `<div class="li" style="align-items:center"><div><div class="b">Cobro n.º ${pad(k.numero)} · ${mes}</div><div class="xs muted">Enviado ${d2(k.fecha)} por ${esc(k.motivo)} · ${k.respaldos} respaldos${k.provisionAplicada?' · provisión consumida '+clp(k.provisionAplicada):''}</div></div><div class="row" style="gap:14px"><div style="text-align:right"><div class="b">${clp(k.monto)}</div>${k.estado==='pagado'?`<div class="xs ok">${k.monto?'Pagado '+d2(k.pagadoFecha):'Cubierto con provisión'}</div>`:`<div class="xs" style="color:var(--blue)">Enviado · esperando pago${pg?' ('+clp(pg)+' abonado)':''}</div>`}</div>${k.estado==='enviado'?`<button type="button" class="btn sm" data-act="pagar-cobro" data-n="${k.numero}">Marcar como pagado</button>`:''}</div></div>`}).join(''):'<p class="muted sm">Todavía no se han enviado cobros.</p>'}</section>
   <input type="file" id="fileAdj" accept=".pdf,image/*" hidden>`;
   $('#selCli').addEventListener('change',e=>{location.hash='#/cliente/'+e.target.value});
   $('#materia').addEventListener('change',e=>{mFiltro=e.target.value;route()});
@@ -682,7 +683,7 @@ function exportarCartola(c){
   const i=info(c),L=i.L.filter(x=>!mFiltro||x.materiaId===mFiltro||(x.t==='a'&&!x.materiaId));
   const rows=[['Fecha','Materia','Concepto','Proveedor / detalle','Documento','Cargo','Abono','Saldo','Respaldo']];
   L.forEach(x=>{if(x.t==='g'){const g=x.g;rows.push([dmy(g.fecha),matNombre(c,g.materiaId),g.concepto,g.proveedor,docLabel(g),g.cobrable?g.monto:'','',g.cobrable?x.saldo:'',g.respaldo?'Sí':'Falta'])}
-   else{const a=x.a;rows.push([dmy(a.fecha),a.materiaId?matNombre(c,a.materiaId):'',{pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Aplicación de provisión'}[a.kind],a.detalle,'','',a.monto,x.saldo,''])}});
+   else{const a=x.a;rows.push([dmy(a.fecha),a.materiaId?matNombre(c,a.materiaId):'',{pago:'Pago del cliente',provision:'Provisión de fondos recibida',aplicacion:'Consumo de provisión'}[a.kind],a.detalle,'','',a.monto,x.saldo,''])}});
   const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`cartola_${c.id}_${HOY}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   toast('Cartola exportada (CSV, se abre en Excel).');
@@ -817,7 +818,7 @@ function mailHtml(c,i){
     <p style="margin:0 0 16px">Adjuntamos la rendición de los gastos incurridos por cuenta de ${esc(c.nombre)} entre el ${d2(f0)} y el ${dmy(f1)}, con el respaldo de cada uno. Agradeceremos su reembolso dentro de los próximos 10 días.</p>
     <div class="scroll"><table class="mail"><thead><tr><th>Fecha</th><th>Materia · concepto</th><th>Documento</th><th class="num">Monto</th></tr></thead><tbody>
      ${items.map(g=>`<tr><td>${d2(g.fecha)}</td><td>${esc(matCorto(c,g.materiaId))} · ${esc(g.concepto)}</td><td>${esc(docLabel(g))}</td><td class="num">${clp(g.monto)}</td></tr>`).join('')}
-     ${i.provApl?`<tr><td></td><td>Menos: provisión de fondos aplicada</td><td></td><td class="num">− ${clp(i.provApl)}</td></tr>`:''}
+     ${i.provApl?`<tr><td></td><td>Menos: provisión de fondos consumida</td><td></td><td class="num">− ${clp(i.provApl)}</td></tr>`:''}
      <tr><td></td><td style="font-weight:700">Total a reembolsar</td><td></td><td class="num" style="font-weight:700">${clp(i.neto)}</td></tr></tbody></table></div>
     <p style="margin:16px 0 8px">Puede pagar por transferencia a Banco Ejemplo, cuenta corriente N.º 0000-0000-00, a nombre de ${esc(ESTUDIO)}, o con el enlace:</p>
     <a href="#" data-act="pay-demo" style="display:inline-block;background:#0F5D5E;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Pagar ${clp(i.neto)}</a>
@@ -884,7 +885,7 @@ function descargarCSV(nombre,rows){
 }
 const PROV_EST={ok:'Fondos suficientes',reponer:'Por reponer',sin:'Sin provisión'};
 function exportarProvisiones(){
-  const rows=[['Cliente','Abogado responsable','Recibido','Aplicado','Disponible','Gasto últimos 30 días','Estado']];
+  const rows=[['Cliente','Abogado responsable','Recibido','Consumido','Disponible','Gasto últimos 30 días','Estado']];
   S.clientes.forEach(c=>{const p=provInfo(c);rows.push([c.nombre,c.abogado,p.rec,p.apl,p.disp,p.g30,PROV_EST[p.k]])});
   descargarCSV('provisiones_'+HOY+'.csv',rows);toast('Provisiones exportadas (CSV, se abre en Excel).');
 }
@@ -896,19 +897,19 @@ function viewProvisiones(main){
   const rep=all.filter(x=>x.p.k==='reponer'),repSin=rep.filter(x=>!x.p.sol.length);
   const pend=S.solicitudes.filter(s=>s.estado==='pendiente').sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0),pendM=sum(pend,s=>s.monto);
   const mov=S.abonos.filter(a=>a.kind==='provision'||a.kind==='aplicacion').sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.creado-a.creado);
-  const movF=a=>{const c=cli(a.clienteId),g=a.kind==='aplicacion'?gastoDeAbono(a):null,lab=a.kind==='provision'?'Provisión recibida':a.cobroId?'Descontada de un cobro':'Pagó un gasto';
+  const movF=a=>{const c=cli(a.clienteId),g=a.kind==='aplicacion'?gastoDeAbono(a):null,lab=a.kind==='provision'?'Depósito recibido':a.cobroId?'Consumida en un cobro':'Consumida pagando un gasto';
     return `<tr><td class="sm" style="white-space:nowrap">${dmy(a.fecha)}</td><td><a href="#/cliente/${c.id}" class="b" style="text-decoration:none">${esc(c.nombre)}</a></td><td><div class="b">${lab}</div><div class="xs muted">${esc(g?g.concepto+' · '+g.proveedor:a.detalle)}</div></td><td class="num b ${a.kind==='provision'?'ok':''}">${a.kind==='provision'?'+ ':'− '}${clp(a.monto)}</td></tr>`};
   main.innerHTML=`
-  <header class="head"><div><h1>Provisiones de fondos</h1><p class="sub">Anticipos que los clientes depositan para que el estudio pague notarías, conservadores y otros gastos sin adelantar su propio dinero. El fondo no es una deuda del cliente: se descuenta a medida que se usa y el sistema avisa cuándo reponerlo.</p></div>
-   <div class="row"><button type="button" class="btn pri" data-act="prov-nueva">Registrar provisión recibida</button><button type="button" class="btn" data-act="prov-solicitar" data-id="">Solicitar provisión</button><button type="button" class="btn" data-act="prov-export">Exportar (CSV)</button></div></header>
+  <header class="head"><div><h1>Provisiones de fondos</h1><p class="sub">Anticipos que los clientes depositan para que el estudio pague notarías, conservadores y otros gastos sin adelantar su propio dinero. El fondo no es una deuda del cliente: se va consumiendo a medida que se pagan gastos y el sistema avisa cuándo reponerlo. Los depósitos no se digitan: el sistema los cruza solo con la cuenta bancaria del estudio.</p></div>
+   <div class="row"><button type="button" class="btn pri" data-act="prov-solicitar" data-id="">Solicitar provisión</button><button type="button" class="btn" data-act="prov-nueva" title="Solo para depósitos que el sistema no pudo cruzar solo, por ejemplo un cheque o dinero en efectivo">Registrar depósito manual</button><button type="button" class="btn" data-act="prov-export">Exportar (CSV)</button></div></header>
   <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px" aria-label="Indicadores de provisiones">
    <div class="kpi pri"><div class="kt">Fondos disponibles</div><div class="kv">${clp(fondos)}</div><div class="ks">En ${conF} ${conF===1?'cliente':'clientes'}</div></div>
-   <div class="kpi"><div class="kt">Recibido en ${mesN}</div><div class="kv">${clp(recM)}</div><div class="ks">Provisiones depositadas</div></div>
-   <div class="kpi"><div class="kt">Usado en ${mesN}</div><div class="kv">${clp(aplM)}</div><div class="ks">Gastos pagados y descuentos en cobros</div></div>
+   <div class="kpi"><div class="kt">Recibido en ${mesN}</div><div class="kv">${clp(recM)}</div><div class="ks">Depósitos cruzados con el banco</div></div>
+   <div class="kpi"><div class="kt">Consumido en ${mesN}</div><div class="kv">${clp(aplM)}</div><div class="ks">Gastos pagados y descuentos en cobros</div></div>
    <div class="kpi ${rep.length?'warn':''}"><div class="kt">Fondos por reponer</div><div class="kv">${rep.length}</div><div class="ks">${rep.length?(repSin.length?repSin.length+' sin solicitud enviada':'Todas con solicitud enviada'):'Todos sobre el mínimo de '+clp(PROV_MIN)}</div></div>
    <div class="kpi"><div class="kt">Solicitudes pendientes</div><div class="kv">${pend.length}</div><div class="ks">${pend.length?clp(pendM)+' esperando depósito':'Nada por esperar'}</div></div></section>
-  ${pend.length?`<section class="card pad" aria-label="Solicitudes pendientes"><h2>Solicitudes enviadas, esperando depósito</h2><div class="xs muted" style="margin:2px 0 6px">Cuando el cliente deposita, márcala como recibida para que el fondo quede disponible.</div>
-   ${pend.map(s=>{const c=cli(s.clienteId);return `<div class="li" style="align-items:center"><div><div class="b">${esc(c.nombre)}</div><div class="xs muted">Enviada el ${dmy(s.fecha)} (${hace(diasEntre(s.fecha,HOY))}) a ${esc(c.regla.para||c.email)}</div></div><div class="row" style="gap:12px"><div class="b">${clp(s.monto)}</div><button type="button" class="btn sm pri" data-act="sol-recibir" data-id="${s.id}">Marcar como recibida</button><button type="button" class="btn sm" data-act="sol-anular" data-id="${s.id}">Anular</button></div></div>`}).join('')}</section>`:''}
+  ${pend.length?`<section class="card pad" aria-label="Solicitudes pendientes"><div class="row" style="justify-content:space-between;gap:10px"><h2>Solicitudes enviadas, esperando depósito</h2>${pill('ok','Conciliación bancaria automática activa')}</div><div class="xs muted" style="margin:4px 0 6px">No hay que marcar nada: el sistema revisa la cuenta del estudio y, cuando llega el depósito del cliente, lo cruza solo con su solicitud (monto, RUT y referencia) y deja el fondo disponible.</div>
+   ${pend.map(s=>{const c=cli(s.clienteId);return `<div class="li" style="align-items:center"><div><div class="b">${esc(c.nombre)}</div><div class="xs muted">Enviada el ${dmy(s.fecha)} (${hace(diasEntre(s.fecha,HOY))}) a ${esc(c.regla.para||c.email)} · Referencia <b>${refSol(s)}</b></div></div><div class="row" style="gap:12px"><div class="b">${clp(s.monto)}</div><button type="button" class="btn sm pri" data-act="sol-recibir" data-id="${s.id}" title="Solo en la demo: en el sistema real el depósito se detecta solo, sin que nadie haga clic">Simular depósito (demo)</button><button type="button" class="btn sm" data-act="sol-anular" data-id="${s.id}">Anular</button></div></div>`}).join('')}</section>`:''}
   <section class="card" aria-label="Provisión por cliente"><div class="cardhead"><h2>Provisión por cliente</h2><div class="row" style="gap:8px"><button type="button" class="btn sm seg" data-vf="todos">Todos</button><button type="button" class="btn sm seg" data-vf="fondos">Con fondos</button><button type="button" class="btn sm seg warnt" data-vf="rep">Por reponer</button><button type="button" class="btn sm seg" data-vf="sin">Sin provisión</button></div></div>
    <div class="scroll"><table><thead><tr><th>Cliente</th><th style="min-width:210px">Fondo disponible</th><th class="num">Gasto últimos 30 días</th><th>Estado</th><th></th></tr></thead><tbody id="vfilas"></tbody></table></div>
    <p class="xs muted" style="padding:10px 20px 14px">El sistema sugiere una provisión según el gasto de los últimos 30 días y alerta cuando el fondo baja de ${clp(PROV_MIN)}.</p></section>
@@ -917,20 +918,21 @@ function viewProvisiones(main){
     ${mov.length>12?`<p class="xs muted" style="padding:10px 20px 14px">Se muestran los 12 más recientes de ${mov.length}. El detalle completo está en cada cuenta corriente.</p>`:''}</section>
   <section class="card pad" aria-label="Cómo funciona"><h2 style="margin-bottom:12px">Cómo funciona</h2>
    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
-    <div class="sm"><div class="b" style="margin-bottom:4px">1 · El cliente deposita un fondo</div>Se registra como provisión: queda a su favor y no aumenta lo que debe.</div>
-    <div class="sm"><div class="b" style="margin-bottom:4px">2 · Los gastos salen del fondo</div>Al registrar un gasto con «Provisión del cliente», se descuenta de inmediato y no genera cobro.</div>
-    <div class="sm"><div class="b" style="margin-bottom:4px">3 · También se descuenta de los cobros</div>Si la regla lo indica, el cobro automático usa primero el fondo y solo cobra la diferencia.</div>
-    <div class="sm"><div class="b" style="margin-bottom:4px">4 · El sistema avisa cuándo reponer</div>Bajo ${clp(PROV_MIN)} el cliente aparece como «Por reponer» y se envía la solicitud con un clic.</div></div></section>`;
+    <div class="sm"><div class="b" style="margin-bottom:4px">1 · El cliente deposita y el sistema lo cruza solo</div>Cada solicitud lleva una referencia. El sistema lee los movimientos de la cuenta del estudio y, cuando coinciden monto, RUT y referencia, registra la provisión sin que nadie la digite. Queda a favor del cliente y no aumenta lo que debe.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">2 · Los gastos consumen el fondo</div>Al registrar un gasto con «Provisión del cliente», se descuenta de inmediato y no genera cobro.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">3 · También se consume en los cobros</div>Si la regla lo indica, el cobro automático usa primero el fondo y solo cobra la diferencia.</div>
+    <div class="sm"><div class="b" style="margin-bottom:4px">4 · El sistema avisa cuándo reponer</div>Bajo ${clp(PROV_MIN)} el cliente aparece como «Por reponer» y se envía la solicitud con un clic.</div></div>
+   <p class="xs muted" style="margin-top:14px">Solo si un depósito no se puede cruzar (otro monto, sin referencia, cheque o efectivo) se asigna a mano con «Registrar depósito manual».</p></section>`;
   const filas=()=>{
     const ord={reponer:0,sin:1,ok:2};
     const rows=all.filter(x=>vFiltro==='todos'||(vFiltro==='fondos'&&x.p.rec>0)||(vFiltro==='rep'&&x.p.k==='reponer')||(vFiltro==='sin'&&x.p.k==='sin')).sort((a,b)=>ord[a.p.k]-ord[b.p.k]||b.p.g30-a.p.g30);
     $('#vfilas').innerHTML=rows.length?rows.map(({c,p})=>{
       const pc=p.rec?Math.max(0,Math.min(100,Math.round(p.disp/p.rec*100))):0;
-      const est=p.k==='ok'?pill('ok','Fondos suficientes'):p.sol.length?pill('blue','Solicitud enviada '+d2(p.sol[0].fecha)):p.k==='reponer'?pill('over','Por reponer'):pill('gray','Sin provisión');
+      const est=p.k==='ok'?pill('ok','Fondos suficientes'):p.sol.length?pill('blue','Esperando depósito')+`<div class="xs muted" style="margin-top:4px">Solicitud ${d2(p.sol[0].fecha)} · <span style="white-space:nowrap">ref. ${refSol(p.sol[0])}</span></div>`:p.k==='reponer'?pill('over','Por reponer'):pill('gray','Sin provisión');
       const meses=p.rec&&p.g30>0?`Cubre ~${(Math.max(0,p.disp)/p.g30).toFixed(1).replace('.',',')} meses de gasto`:'';
-      const accion=p.sol.length?`<button type="button" class="btn sm" data-act="sol-recibir" data-id="${p.sol[0].id}">Marcar recibida</button>`:p.k==='ok'?'':`<button type="button" class="btn sm pri" data-act="prov-solicitar" data-id="${c.id}">${p.k==='reponer'?'Solicitar reposición':'Solicitar provisión'}</button>`;
+      const accion=p.sol.length?'':p.k==='ok'?'':`<button type="button" class="btn sm pri" data-act="prov-solicitar" data-id="${c.id}">${p.k==='reponer'?'Solicitar reposición':'Solicitar provisión'}</button>`;
       return `<tr><td style="min-width:190px"><div class="b">${esc(c.nombre)}</div><div class="xs muted">Resp.: ${esc(c.abogado)}</div></td>
-       <td>${p.rec?`<div class="b">${clp(Math.max(0,p.disp))}</div><div class="bar" style="margin-top:4px" title="${pc}% del fondo recibido"><div style="width:${pc}%;background:${p.k==='reponer'?'#C2410C':'#0F5D5E'}"></div></div><div class="xs muted" style="margin-top:3px">Recibido ${clp(p.rec)} · usado ${clp(p.apl)}</div>`:'<span class="muted">Sin fondo recibido</span>'}</td>
+       <td>${p.rec?`<div class="b">${clp(Math.max(0,p.disp))}</div><div class="bar" style="margin-top:4px" title="${pc}% del fondo recibido"><div style="width:${pc}%;background:${p.k==='reponer'?'#C2410C':'#0F5D5E'}"></div></div><div class="xs muted" style="margin-top:3px">Recibido ${clp(p.rec)} · consumido ${clp(p.apl)}</div>`:'<span class="muted">Sin fondo recibido</span>'}</td>
        <td class="num">${clp(p.g30)}<div class="xs muted">${p.k==='ok'?meses:'Sugerida: '+clp(p.sug)}</div></td><td>${est}</td>
        <td><div class="row" style="gap:10px;flex-wrap:nowrap">${accion}<a class="b sm" href="#/cliente/${c.id}">Ver cuenta</a></div></td></tr>`}).join(''):'<tr><td colspan="5" class="muted" style="text-align:center;padding:28px">No hay clientes que coincidan con el filtro.</td></tr>';
   };
@@ -940,21 +942,22 @@ function viewProvisiones(main){
 }
 function modalProvision(o){
   const sol=o.solId?S.solicitudes.find(s=>s.id===o.solId):null,cid0=sol?sol.clienteId:(o.clienteId||'');
-  openModal('Registrar provisión recibida',`<form id="fProv" class="form" novalidate>
+  openModal('Registrar depósito manual',`<form id="fProv" class="form" novalidate>
+   <div class="notice info">Normalmente no hace falta: el sistema cruza solo los depósitos con la cuenta bancaria del estudio. Usa esto únicamente si el depósito no se pudo cruzar (por ejemplo, un cheque o dinero en efectivo).</div>
    <div><label for="vc">Cliente</label><select id="vc"><option value="">Selecciona un cliente…</option>${S.clientes.map(k=>`<option value="${k.id}" ${k.id===cid0?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div>
    <div id="vsolw" class="chk" hidden><input id="vsol" type="checkbox" checked><label for="vsol" id="vsoll"></label></div>
    <div class="g2"><div><label for="vm">Monto recibido</label><input id="vm" inputmode="numeric" autocomplete="off"></div><div><label for="vf">Fecha del depósito</label><input id="vf" type="date" value="${HOY}" max="${HOY}"></div></div>
-   <div><label for="vr">Referencia</label><input id="vr" value="Transferencia · provisión de fondos"></div>
-   <p class="xs muted">El monto queda como fondo disponible del cliente: no aumenta lo que debe y se usa para pagar gastos o se descuenta de sus cobros.</p>
+   <div><label for="vr">Referencia</label><input id="vr" value="Depósito registrado manualmente"></div>
+   <p class="xs muted">El monto queda como fondo disponible del cliente: no aumenta lo que debe y se consume al pagar gastos o se descuenta de sus cobros.</p>
    <div id="verr" class="notice err" role="alert" hidden></div>
-   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Registrar provisión</button></div></form>`,m=>{
+   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Registrar depósito</button></div></form>`,m=>{
     const cur=()=>sol&&$('#vc',m).value===sol.clienteId?sol:S.solicitudes.find(s=>s.clienteId===$('#vc',m).value&&s.estado==='pendiente');
     const sync=setM=>{const s=cur();$('#vsolw',m).hidden=!s;if(s){$('#vsoll',m).textContent=`Corresponde a la solicitud del ${d2(s.fecha)} por ${clp(s.monto)}`;if(setM)$('#vm',m).value=clp(s.monto)}else if(setM)$('#vm',m).value=''};
     sync(true);
     $('#vc',m).addEventListener('change',()=>sync(true));
     $('#vm',m).addEventListener('blur',e=>{const v=parseClp(e.target.value);e.target.value=v?clp(v):''});
     $('#fProv',m).addEventListener('submit',e=>{e.preventDefault();
-      const c=cli($('#vc',m).value),monto=parseClp($('#vm',m).value),f=$('#vf',m).value,ref=$('#vr',m).value.trim()||'Transferencia · provisión de fondos';
+      const c=cli($('#vc',m).value),monto=parseClp($('#vm',m).value),f=$('#vf',m).value,ref=$('#vr',m).value.trim()||'Depósito registrado manualmente';
       const err=t=>{const n=$('#verr',m);n.textContent=t;n.hidden=false};
       if(!c)return err('Selecciona el cliente.');
       if(!(monto>0))return err('Indica un monto mayor a cero.');
@@ -963,15 +966,33 @@ function modalProvision(o){
       registrarPago(c,'provision',monto,f,ref,null);
       if(vincular){s.estado='recibida';s.recibida=f}
       save();closeModal();
-      toast(`Provisión de ${clp(monto)} registrada para ${c.nombre} (fondos disponibles: ${clp(provision(c))}).`);route();
+      toast(`Depósito de ${clp(monto)} registrado para ${c.nombre} (fondos disponibles: ${clp(provision(c))}).`);route();
     });
   });
 }
-const solPrev=(c,monto)=>{const r=c.regla,para=r.para||c.email;
+/* Simula lo que en el sistema real ocurre solo: llega el depósito al banco y se cruza con la solicitud */
+function depositoAuto(sid){
+  const s=S.solicitudes.find(x=>x.id===sid&&x.estado==='pendiente');if(!s)return;
+  const c=cli(s.clienteId),ref=refSol(s);
+  registrarPago(c,'provision',s.monto,HOY,`Depósito bancario · ref. ${ref} · cruzado automáticamente`,null);
+  s.estado='recibida';s.recibida=HOY;s.auto=true;save();route();
+  const ok=t=>`<li style="display:flex;gap:8px;margin:5px 0"><span class="ok b" aria-hidden="true">✓</span><span>${t}</span></li>`;
+  openModal('Depósito detectado y cruzado',`<p class="sm muted" style="margin-bottom:12px">En el sistema real esto ocurre solo, sin que nadie abra esta pantalla. Aquí se simula la llegada del depósito.</p>
+   <div class="paper" style="padding:14px 16px;margin-bottom:14px"><div class="xs muted">Movimiento nuevo en Banco Ejemplo · cuenta corriente N.º 0000-0000-00</div>
+    <div class="b" style="margin:4px 0">Transferencia recibida · + ${clp(s.monto)}</div>
+    <div class="xs muted">Ordenante: ${esc(c.nombre)} · RUT ${esc(c.rut)}<br>Glosa: ${ref} · ${dmy(HOY)}</div></div>
+   <div class="b sm" style="margin-bottom:4px">El sistema lo cruzó con la solicitud del ${dmy(s.fecha)}</div>
+   <ul class="sm" style="list-style:none;padding:0;margin:0 0 14px">${ok(`El monto coincide con lo solicitado (${clp(s.monto)})`)}${ok('El RUT del ordenante es el del cliente')}${ok(`La referencia ${ref} coincide`)}</ul>
+   <div class="notice info">Provisión registrada. Fondo disponible de ${esc(c.nombre)}: <b>${clp(Math.max(0,provision(c)))}</b>. Nadie tuvo que digitar el depósito.</div>
+   <div class="mf"><button type="button" class="btn pri" data-close>Entendido</button></div>`);
+}
+const solPrev=(c,monto,ref)=>{const r=c.regla,para=r.para||c.email;
   return `<div class="xs muted" style="margin-bottom:6px"><b>Para:</b> ${esc(para)} · <b>CC:</b> ${esc(r.cc||'—')}</div>
    <div class="b sm" style="margin-bottom:8px">Solicitud de provisión de fondos · ${esc(c.nombre)}${monto?' · '+clp(monto):''}</div>
-   <p class="sm" style="line-height:1.55">Estimado/a ${esc(c.contacto)}: para cubrir los gastos de ${esc(c.materiasDesc)} (notaría, conservadores, publicaciones y otros), solicitamos una provisión de fondos por <b>${monto?clp(monto):'$ —'}</b>. Los fondos quedan a su favor y se usan solo para pagar gastos con su respaldo; en cada rendición le informaremos el saldo disponible y, al término del encargo, devolvemos lo no utilizado.</p>
-   <p class="sm" style="margin-top:8px;line-height:1.55">Puede depositar por transferencia a Banco Ejemplo, cuenta corriente N.º 0000-0000-00, a nombre de ${esc(ESTUDIO)}.</p>`};
+   <p class="sm" style="line-height:1.55">Estimado/a ${esc(c.contacto)}: para cubrir los gastos de ${esc(c.materiasDesc)} (notaría, conservadores, publicaciones y otros), solicitamos una provisión de fondos por <b>${monto?clp(monto):'$ —'}</b>. Los fondos quedan a su favor y se consumen solo para pagar gastos con su respaldo; en cada rendición le informaremos el saldo disponible y, al término del encargo, devolvemos lo no consumido.</p>
+   <p class="sm" style="margin-top:8px;line-height:1.55">Puede depositar por transferencia a Banco Ejemplo, cuenta corriente N.º 0000-0000-00, a nombre de ${esc(ESTUDIO)}. Indique como referencia <b>${ref}</b>: así el depósito se registra automáticamente apenas llegue a nuestra cuenta, sin que usted deba avisarnos.</p>`};
+const refSol=s=>s.ref||'PV-'+pad(String(s.id).replace(/\D/g,''));
+const refNueva=()=>'PV-'+pad(S.solicitudes.length+1);
 function modalSolicitud(cid){
   openModal('Solicitar provisión de fondos',`<form id="fSol" class="form" novalidate>
    <div class="g2"><div><label for="sc">Cliente</label><select id="sc"><option value="">Selecciona un cliente…</option>${S.clientes.map(k=>`<option value="${k.id}" ${k.id===cid?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></div>
@@ -986,7 +1007,7 @@ function modalSolicitud(cid){
       if(!c){$('#sinfo',m).innerHTML='';$('#sprev',m).innerHTML='<span class="muted sm">Elige un cliente para ver el correo que recibirá.</span>';return}
       const p=provInfo(c),monto=parseClp($('#sm',m).value);
       $('#sinfo',m).innerHTML=`Gasto de los últimos 30 días: <b>${clp(p.g30)}</b> · Provisión disponible: <b>${clp(Math.max(0,p.disp))}</b> · Sugerido: <b>${clp(p.sug)}</b>${p.sol.length?`<div class="notice info" style="margin-top:8px">Ya hay una solicitud pendiente de ${clp(p.sol[0].monto)} enviada el ${d2(p.sol[0].fecha)}.</div>`:''}`;
-      $('#sprev',m).innerHTML=solPrev(c,monto)};
+      $('#sprev',m).innerHTML=solPrev(c,monto,refNueva())};
     $('#sc',m).addEventListener('change',()=>{const c=c0();$('#sm',m).value=c?clp(provInfo(c).sug):'';pintar()});
     $('#sm',m).addEventListener('input',pintar);
     $('#sm',m).addEventListener('blur',e=>{const v=parseClp(e.target.value);e.target.value=v?clp(v):''});
@@ -998,8 +1019,9 @@ function modalSolicitud(cid){
       if(!(monto>0))return err('Indica un monto mayor a cero.');
       const para=c.regla.para||c.email;
       if(!/\S+@\S+\.\S+/.test(String(para).split(/[;,]/)[0]))return err('El cliente no tiene un correo válido para enviar la solicitud. Revísalo en «Cobros automáticos».');
-      S.solicitudes.push({id:'sp'+(++S.seq),clienteId:c.id,fecha:HOY,monto,estado:'pendiente'});save();closeModal();
-      toast(`Solicitud de ${clp(monto)} enviada a ${para}. Queda esperando el depósito.`);route();
+      const ref=refNueva();
+      S.solicitudes.push({id:'sp'+(++S.seq),ref,clienteId:c.id,fecha:HOY,monto,estado:'pendiente'});save();closeModal();
+      toast(`Solicitud de ${clp(monto)} enviada a ${para} (referencia ${ref}). El depósito se registrará solo cuando llegue.`);route();
     });
   });
 }
@@ -1141,7 +1163,7 @@ document.addEventListener('click',e=>{
   else if(a==='enviar'){const c=cli(curCobro),k=enviarCobro(c);if(k){toast(`Cobro n.º ${pad(k.numero)} enviado a ${c.regla.para} por ${clp(k.monto)}${k.monto?'. Queda esperando el pago.':' (cubierto con provisión).'}`);location.hash='#/cliente/'+c.id}}
   else if(a==='prov-nueva')modalProvision({});
   else if(a==='prov-solicitar')modalSolicitud(t.dataset.id||'');
-  else if(a==='sol-recibir')modalProvision({solId:t.dataset.id});
+  else if(a==='sol-recibir')depositoAuto(t.dataset.id);
   else if(a==='sol-anular'){const s=S.solicitudes.find(x=>x.id===t.dataset.id);if(s){s.estado='anulada';save();toast('Solicitud anulada.');route()}}
   else if(a==='prov-export')exportarProvisiones();
   else if(a==='rep-resumen')exportarResumen();
